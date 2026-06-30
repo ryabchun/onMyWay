@@ -24,6 +24,11 @@ export interface Stop {
   lng: number
 }
 
+export interface LatLng {
+  lat: number
+  lng: number
+}
+
 export interface VehiclePosition {
   vehicleId: string
   routeShortName: string
@@ -40,11 +45,37 @@ export interface VehicleFeed {
   vehicles: VehiclePosition[]
 }
 
+export interface Leg {
+  mode: string
+  routeShortName: string | null
+  from: Stop
+  to: Stop
+  polyline: LatLng[]
+  durationSeconds: number
+  etaSeconds: number | null
+}
+
+export interface Itinerary {
+  durationSeconds: number
+  transfers: number
+  departAt: string
+  arriveAt: string
+  legs: Leg[]
+}
+
 export const getCities = () => api<City[]>('/cities')
 
 export const getRoutes = (cityId: string) => api<Route[]>(`/cities/${cityId}/routes`)
+
+export const getStops = (cityId: string) => api<Stop[]>(`/cities/${cityId}/stops`)
 
 export const getVehicles = (cityId: string, routes: string[] = []) => {
   const q = routes.length ? `?routes=${routes.join(',')}` : ''
   return api<VehicleFeed>(`/cities/${cityId}/vehicles${q}`)
 }
+
+export const planJourney = (cityId: string, from: LatLng, to: LatLng) =>
+  api<Itinerary[]>('/journeys', {
+    method: 'POST',
+    body: JSON.stringify({ cityId, from, to }),
+  })
