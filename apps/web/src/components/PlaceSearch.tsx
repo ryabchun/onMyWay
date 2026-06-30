@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { MapPin, Bus } from 'lucide-react'
+import { MapPin, Bus, TrainFront } from 'lucide-react'
 import { geocode } from '@/lib/geo'
 import type { Place, Stop } from '@/lib/api'
+
+const CITIES: Place[] = [
+  { name: 'Kyiv', lat: 50.4399, lng: 30.4885 },
+  { name: 'Lviv', lat: 49.8419, lng: 24.0315 },
+  { name: 'Odesa', lat: 46.4774, lng: 30.7326 },
+  { name: 'Dnipro', lat: 48.4709, lng: 35.0404 },
+  { name: 'Kharkiv', lat: 49.9883, lng: 36.2298 },
+]
 
 interface Props {
   id?: string
@@ -12,7 +20,7 @@ interface Props {
 }
 
 interface Option extends Place {
-  kind: 'stop' | 'address'
+  kind: 'city' | 'stop' | 'address'
 }
 
 export function PlaceSearch({ id, label, stops, value, onPick }: Props) {
@@ -27,19 +35,28 @@ export function PlaceSearch({ id, label, stops, value, onPick }: Props) {
       setOptions([])
       return
     }
+    const cityMatches: Option[] = CITIES.filter((c) => c.name.toLowerCase().includes(q)).map(
+      (c) => ({ kind: 'city', ...c }),
+    )
     const stopMatches: Option[] = stops
       .filter((s) => s.name.toLowerCase().includes(q))
       .slice(0, 5)
       .map((s) => ({ kind: 'stop', name: s.name, lat: s.lat, lng: s.lng }))
-    setOptions(stopMatches)
+    setOptions([...cityMatches, ...stopMatches])
 
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(async () => {
       const places = await geocode(query)
       const addrs: Option[] = places.map((p) => ({ kind: 'address', ...p }))
-      setOptions([...stopMatches, ...addrs])
+      setOptions([...cityMatches, ...stopMatches, ...addrs])
     }, 350)
   }, [query, stops])
+
+  const icon = (kind: Option['kind']) => {
+    if (kind === 'city') return <TrainFront size={14} className="shrink-0 text-primary" />
+    if (kind === 'stop') return <Bus size={14} className="shrink-0 text-primary" />
+    return <MapPin size={14} className="shrink-0 text-muted-foreground" />
+  }
 
   return (
     <div className="relative">
@@ -47,7 +64,7 @@ export function PlaceSearch({ id, label, stops, value, onPick }: Props) {
       <input
         id={id}
         className="w-full rounded-md border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        placeholder="Stop or address"
+        placeholder="Stop, address or city"
         value={open ? query : (value?.name ?? '')}
         onFocus={() => {
           setOpen(true)
@@ -67,11 +84,7 @@ export function PlaceSearch({ id, label, stops, value, onPick }: Props) {
                   setOpen(false)
                 }}
               >
-                {o.kind === 'stop' ? (
-                  <Bus size={14} className="shrink-0 text-primary" />
-                ) : (
-                  <MapPin size={14} className="shrink-0 text-muted-foreground" />
-                )}
+                {icon(o.kind)}
                 <span className="truncate">{o.name}</span>
               </button>
             </li>

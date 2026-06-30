@@ -1,35 +1,19 @@
 import { useEffect, useState } from 'react'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { getCities, getUz, type City, type UzTrain } from '@/lib/api'
+import { getCities, type City } from '@/lib/api'
 
 const LANGS = ['UA', 'RU', 'EN']
-const hhmm = (iso: string) =>
-  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
 export default function MorePage() {
   const [cities, setCities] = useState<City[]>([])
   const [city, setCity] = useState('zhytomyr')
   const [lang, setLang] = useState('UA')
-  const [from, setFrom] = useState('Zhytomyr')
-  const [to, setTo] = useState('Kyiv')
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10))
-  const [trains, setTrains] = useState<UzTrain[]>([])
 
   useEffect(() => {
     getCities()
       .then(setCities)
       .catch(() => {})
   }, [])
-
-  const search = async () => {
-    try {
-      setTrains(await getUz(from, to, date))
-    } catch {
-      setTrains([])
-    }
-  }
 
   return (
     <div className="h-full overflow-auto">
@@ -75,47 +59,10 @@ export default function MorePage() {
           </div>
         </section>
 
-        <section className="space-y-2">
-          <div className="text-sm font-medium text-muted-foreground">Trains (Ukrzaliznytsia)</div>
-          <div className="grid grid-cols-2 gap-2">
-            <input
-              className="rounded-md border px-3 py-2 text-sm"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-              placeholder="From"
-            />
-            <input
-              className="rounded-md border px-3 py-2 text-sm"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-              placeholder="To"
-            />
-          </div>
-          <input
-            type="date"
-            className="w-full rounded-md border px-3 py-2 text-sm"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-          />
-          <Button className="w-full" onClick={search}>
-            Search trains
-          </Button>
-          {trains.map((t, i) => (
-            <Card key={i} className="flex items-center justify-between p-3">
-              <div>
-                <div className="text-sm font-medium">Train {t.trainNumber}</div>
-                <div className="text-xs text-muted-foreground">
-                  {hhmm(t.departAt)} - {hhmm(t.arriveAt)}
-                </div>
-              </div>
-              <a href={t.deeplink} target="_blank" rel="noreferrer">
-                <Button size="sm" variant="outline">
-                  Buy on UZ
-                </Button>
-              </a>
-            </Card>
-          ))}
-        </section>
+        <p className="text-xs text-muted-foreground">
+          Intercity trips, including trains, are planned from the Route tab. Pick another city as
+          your destination and train options appear in the results.
+        </p>
       </div>
     </div>
   )

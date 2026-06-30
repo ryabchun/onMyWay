@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Footprints, Bus } from 'lucide-react'
+import { Footprints, Bus, TrainFront } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { MapView } from '@/features/map/MapView'
 import { getVehicles, type LatLng, type VehiclePosition } from '@/lib/api'
 import { useJourney } from '@/store/journey'
@@ -61,11 +62,31 @@ export default function TripPage() {
           {selected.legs.map((leg, i) => (
             <li key={i} className="flex gap-3">
               <div className="mt-0.5 text-muted-foreground">
-                {leg.mode === 'walk' ? <Footprints size={18} /> : <Bus size={18} />}
+                {leg.mode === 'walk' ? (
+                  <Footprints size={18} />
+                ) : leg.mode === 'train' ? (
+                  <TrainFront size={18} />
+                ) : (
+                  <Bus size={18} />
+                )}
               </div>
-              <div className="text-sm">
+              <div className="flex-1 text-sm">
                 {leg.mode === 'walk' ? (
                   <div>Walk {mins(leg.durationSeconds)}</div>
+                ) : leg.mode === 'train' ? (
+                  <div className="space-y-1">
+                    <div className="font-medium">Train {leg.trainNumber}</div>
+                    <div className="text-muted-foreground">
+                      {leg.from.name} until {leg.to.name}
+                    </div>
+                    {leg.deeplink && (
+                      <a href={leg.deeplink} target="_blank" rel="noreferrer">
+                        <Button size="sm" variant="outline">
+                          Buy on UZ
+                        </Button>
+                      </a>
+                    )}
+                  </div>
                 ) : (
                   <div>
                     <div className="font-medium">Line {leg.routeShortName}</div>

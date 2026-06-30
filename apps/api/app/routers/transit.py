@@ -1,3 +1,4 @@
+import math
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Query
@@ -8,7 +9,6 @@ from ..models import (
     Departure,
     FeedStatus,
     Itinerary,
-    JourneyRequest,
     Route,
     RouteDetail,
     Stop,
@@ -75,8 +75,26 @@ def departures(stop_id: str, limit: int = 10):
     return data.departures()[:limit]
 
 
+ZHYTOMYR = (50.255, 28.658)
+
+
+def _km(lat: float, lng: float) -> float:
+    r = 6371
+    dlat = math.radians(lat - ZHYTOMYR[0])
+    dlng = math.radians(lng - ZHYTOMYR[1])
+    a = (
+        math.sin(dlat / 2) ** 2
+        + math.cos(math.radians(lat)) * math.cos(math.radians(ZHYTOMYR[0])) * math.sin(dlng / 2) ** 2
+    )
+    return 2 * r * math.asin(math.sqrt(a))
+
+
 @router.post("/journeys", response_model=list[Itinerary], tags=["journeys"])
-def plan(_: JourneyRequest):
+def plan(req: dict):
+    # destination in another city surfaces a train leg with a UZ handoff
+    to = req.get("to", {})
+    if _km(to.get("lat", 0), to.get("lng", 0)) > 30:
+        return data.intercity_journey()
     return data.sample_journey()
 
 

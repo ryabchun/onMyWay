@@ -59,6 +59,8 @@ export interface Leg {
   polyline: LatLng[]
   durationSeconds: number
   etaSeconds: number | null
+  trainNumber?: string | null
+  deeplink?: string | null
 }
 
 export interface Itinerary {
@@ -110,15 +112,6 @@ export interface ValidationResult {
   ticketId: string | null
 }
 
-export interface UzTrain {
-  trainNumber: string
-  from: string
-  to: string
-  departAt: string
-  arriveAt: string
-  deeplink: string
-}
-
 export const getCities = () => api<City[]>('/cities')
 
 export const getRoutes = (cityId: string) => api<Route[]>(`/cities/${cityId}/routes`)
@@ -154,8 +147,3 @@ export const payTicket = (invoiceId: string) =>
 
 export const validateTicket = (qr: string) =>
   api<ValidationResult>('/validate', { method: 'POST', body: JSON.stringify({ qr }) })
-
-export const getUz = (from: string, to: string, date: string) =>
-  api<UzTrain[]>(
-    `/uz/schedule?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${date}`,
-  )

@@ -80,7 +80,7 @@ class Departure(BaseModel):
 
 class JourneyRequest(BaseModel):
     cityId: str
-    from_: LatLng = Field(alias="from")
+    from_: Annotated[LatLng, Field(alias="from")]
     to: LatLng
     departAt: Optional[str] = None
 
@@ -90,11 +90,13 @@ class JourneyRequest(BaseModel):
 class Leg(BaseModel):
     mode: str
     routeShortName: Optional[str] = None
-    from_: Stop = Field(alias="from")
+    from_: Annotated[Stop, Field(alias="from")]
     to: Stop
     polyline: list[LatLng]
     durationSeconds: int
     etaSeconds: Optional[int] = None
+    trainNumber: Optional[str] = None
+    deeplink: Optional[str] = None
 
     model_config = {"populate_by_name": True}
 
@@ -137,7 +139,7 @@ class ValidationResult(BaseModel):
 
 class UzTrain(BaseModel):
     trainNumber: str
-    from_: str = Field(alias="from")
+    from_: Annotated[str, Field(alias="from")]
     to: str
     departAt: str
     arriveAt: str

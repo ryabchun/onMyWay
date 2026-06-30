@@ -1,0 +1,53 @@
+[
+  {
+    "durationSeconds": 8700,
+    "transfers": 1,
+    "departAt": "2026-07-01T08:00:00Z",
+    "arriveAt": "2026-07-01T10:25:00Z",
+    "legs": [
+      {
+        "mode": "bus",
+        "routeShortName": "1",
+        "from": { "id": "3115", "name": "вулиця Маликова", "lat": 50.274197, "lng": 28.633397 },
+        "to": {
+          "id": "zt-vokzal",
+          "name": "Zhytomyr railway station",
+          "lat": 50.2536,
+          "lng": 28.6644
+        },
+        "polyline": [
+          { "lat": 50.274197, "lng": 28.633397 },
+          { "lat": 50.2536, "lng": 28.6644 }
+        ],
+        "durationSeconds": 900,
+        "etaSeconds": 180,
+        "trainNumber": null,
+        "deeplink": null
+      },
+      {
+        "mode": "train",
+        "routeShortName": null,
+        "from": {
+          "id": "zt-vokzal",
+          "name": "Zhytomyr railway station",
+          "lat": 50.2536,
+          "lng": 28.6644
+        },
+        "to": {
+          "id": "kyiv-vokzal",
+          "name": "Kyiv-Pasazhyrskyi",
+          "lat": 50.4399,
+          "lng": 30.4885
+        },
+        "polyline": [
+          { "lat": 50.2536, "lng": 28.6644 },
+          { "lat": 50.4399, "lng": 30.4885 }
+        ],
+        "durationSeconds": 7800,
+        "etaSeconds": null,
+        "trainNumber": "043K",
+        "deeplink": "https://booking.uz.gov.ua/"
+      }
+    ]
+  }
+]

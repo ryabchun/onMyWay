@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Footprints, ChevronRight } from 'lucide-react'
+import { Footprints, ChevronRight, TrainFront } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { useJourney } from '@/store/journey'
 import type { Itinerary } from '@/lib/api'
@@ -18,6 +18,11 @@ function Legs({ itinerary }: { itinerary: Itinerary }) {
         >
           {leg.mode === 'walk' ? (
             <Footprints size={12} className="text-muted-foreground" />
+          ) : leg.mode === 'train' ? (
+            <span className="flex items-center gap-1 text-primary">
+              <TrainFront size={12} />
+              {leg.trainNumber}
+            </span>
           ) : (
             <span className="text-primary">{leg.routeShortName}</span>
           )}
