@@ -24,7 +24,7 @@ function vehiclesGeoJSON(vehicles: VehiclePosition[]) {
     features: vehicles.map((v) => ({
       type: 'Feature' as const,
       geometry: { type: 'Point' as const, coordinates: [v.lng, v.lat] },
-      properties: { route: v.routeShortName },
+      properties: { route: v.routeShortName, gov: v.govNumber, speed: Math.round(v.speed) },
     })),
   }
 }
@@ -87,6 +87,23 @@ export function MapView({
       })
       ready.current = true
     })
+
+    const popup = new maplibregl.Popup({ closeButton: false, offset: 10 })
+    m.on('click', 'vehicles', (e) => {
+      const f = e.features?.[0]
+      if (!f) return
+      const p = f.properties as { route: string; gov: string; speed: number }
+      const [lng, lat] = (f.geometry as GeoJSON.Point).coordinates
+      popup
+        .setLngLat([lng, lat])
+        .setHTML(
+          `<div style="font-size:12px"><b>Line ${p.route}</b><br/>${p.gov}<br/>${p.speed} km/h</div>`,
+        )
+        .addTo(m)
+    })
+    m.on('mouseenter', 'vehicles', () => (m.getCanvas().style.cursor = 'pointer'))
+    m.on('mouseleave', 'vehicles', () => (m.getCanvas().style.cursor = ''))
+
     map.current = m
     return () => {
       m.remove()
