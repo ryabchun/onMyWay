@@ -1,0 +1,519 @@
+openapi: 3.0.3
+info:
+  title: onMyWay API
+  version: 0.1.0
+  description: >
+    API for a unified public transport app (jakdojade-style) for Ukrainian cities.
+    Canonical data is GTFS and GTFS-RT; city sources are normalized by adapters.
+    Contract for parallel frontend and backend work.
+servers:
+  - url: http://localhost:8000
+    description: local dev
+
+tags:
+  - name: auth
+  - name: cities
+  - name: network
+  - name: live
+  - name: journeys
+  - name: tickets
+  - name: uz
+  - name: system
+
+paths:
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: Register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthToken' }
+        '409': { description: email already taken }
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthToken' }
+        '401': { description: invalid credentials }
+
+  /cities:
+    get:
+      tags: [cities]
+      summary: List supported cities
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/City' }
+
+  /cities/{cityId}:
+    get:
+      tags: [cities]
+      summary: City metadata (bbox, capabilities)
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/City' }
+        '404': { description: city not found }
+
+  /cities/{cityId}/routes:
+    get:
+      tags: [network]
+      summary: Route list (used by the Map tab filter)
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Route' }
+
+  /cities/{cityId}/routes/{routeId}:
+    get:
+      tags: [network]
+      summary: Route with stops and shape geometry
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - name: routeId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RouteDetail' }
+        '404': { description: route not found }
+
+  /cities/{cityId}/stops:
+    get:
+      tags: [network]
+      summary: Stops within the map viewport
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - name: bbox
+          in: query
+          description: "minLng,minLat,maxLng,maxLat"
+          schema: { type: string }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Stop' }
+
+  /cities/{cityId}/vehicles:
+    get:
+      tags: [live]
+      summary: Live vehicle positions (Map tab and trip detail)
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - name: routes
+          in: query
+          description: filter by route short names, comma separated (15A,1)
+          schema: { type: string }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleFeed' }
+
+  /stops/{stopId}/departures:
+    get:
+      tags: [live]
+      summary: Live departures board for a stop (Departures tab, ETA)
+      parameters:
+        - name: stopId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Departure' }
+
+  /journeys:
+    post:
+      tags: [journeys]
+      summary: Plan a route from A to B
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/JourneyRequest' }
+      responses:
+        '200':
+          description: journey options
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Itinerary' }
+        '422': { description: invalid points }
+
+  /tickets:
+    get:
+      tags: [tickets]
+      summary: My tickets (wallet)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Ticket' }
+    post:
+      tags: [tickets]
+      summary: Buy a ticket (creates a Monobank sandbox invoice)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cityId, tariff]
+              properties:
+                cityId: { type: string }
+                tariff: { type: string, example: single }
+      responses:
+        '201':
+          description: created, awaiting payment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TicketWithPayment' }
+
+  /tickets/{ticketId}:
+    get:
+      tags: [tickets]
+      summary: Ticket with QR pass
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ticket' }
+        '404': { description: not found }
+
+  /payments/monobank/webhook:
+    post:
+      tags: [tickets]
+      summary: Monobank payment callback (sandbox); issues a Pass on success
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                invoiceId: { type: string }
+                status: { type: string, example: success }
+      responses:
+        '200': { description: processed }
+
+  /validate:
+    post:
+      tags: [tickets]
+      summary: Validate a QR pass with the demo validator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [qr]
+              properties:
+                qr: { type: string }
+      responses:
+        '200':
+          description: result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationResult' }
+
+  /uz/schedule:
+    get:
+      tags: [uz]
+      summary: Ukrainian Railways schedule (read only) plus payment deeplink
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string } }
+        - { name: to, in: query, required: true, schema: { type: string } }
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: trains
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/UzTrain' }
+        '502': { description: UZ source unavailable }
+
+  /health:
+    get:
+      tags: [system]
+      summary: Service and feed freshness check
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  feeds:
+                    type: array
+                    items: { $ref: '#/components/schemas/FeedStatus' }
+
+components:
+  parameters:
+    CityId:
+      name: cityId
+      in: path
+      required: true
+      schema: { type: string, example: zhytomyr }
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password }
+
+    AuthToken:
+      type: object
+      properties:
+        accessToken: { type: string }
+        tokenType: { type: string, example: bearer }
+
+    City:
+      type: object
+      properties:
+        id: { type: string, example: zhytomyr }
+        name: { type: string, example: Zhytomyr }
+        bbox:
+          type: array
+          items: { type: number }
+          example: [28.55, 50.20, 28.75, 50.30]
+        hasLive: { type: boolean }
+        hasRouting: { type: boolean }
+        adapter: { type: string, example: dozor }
+
+    Route:
+      type: object
+      properties:
+        id: { type: string }
+        shortName: { type: string, example: "15A" }
+        longName: { type: string, example: "Trolleybus 15A Hidropark - Vokzal" }
+        type: { type: string, enum: [bus, trolleybus, tram, metro], example: trolleybus }
+        color: { type: string, example: "#1E88E5" }
+
+    RouteDetail:
+      allOf:
+        - $ref: '#/components/schemas/Route'
+        - type: object
+          properties:
+            stops:
+              type: array
+              items: { $ref: '#/components/schemas/Stop' }
+            shape:
+              type: array
+              description: route polyline
+              items: { $ref: '#/components/schemas/LatLng' }
+
+    Stop:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+
+    LatLng:
+      type: object
+      properties:
+        lat: { type: number }
+        lng: { type: number }
+
+    VehicleFeed:
+      type: object
+      properties:
+        freshness:
+          $ref: '#/components/schemas/Freshness'
+        vehicles:
+          type: array
+          items: { $ref: '#/components/schemas/VehiclePosition' }
+
+    VehiclePosition:
+      type: object
+      properties:
+        vehicleId: { type: string }
+        routeShortName: { type: string, example: "15A" }
+        lat: { type: number }
+        lng: { type: number }
+        speed: { type: number, description: km/h }
+        bearing: { type: number, description: azimuth 0-359 }
+        govNumber: { type: string, example: "AM 0164 AD" }
+        timestamp: { type: string, format: date-time }
+
+    Freshness:
+      type: object
+      properties:
+        stale: { type: boolean }
+        ageSeconds: { type: integer }
+        source: { type: string, example: dozor }
+
+    Departure:
+      type: object
+      properties:
+        routeShortName: { type: string }
+        headsign: { type: string }
+        etaSeconds: { type: integer }
+        realtime: { type: boolean, description: true if from a live position, false if from schedule }
+
+    JourneyRequest:
+      type: object
+      required: [cityId, from, to]
+      properties:
+        cityId: { type: string }
+        from: { $ref: '#/components/schemas/LatLng' }
+        to: { $ref: '#/components/schemas/LatLng' }
+        departAt:
+          type: string
+          format: date-time
+          description: empty means now
+
+    Itinerary:
+      type: object
+      properties:
+        durationSeconds: { type: integer }
+        transfers: { type: integer }
+        departAt: { type: string, format: date-time }
+        arriveAt: { type: string, format: date-time }
+        legs:
+          type: array
+          items: { $ref: '#/components/schemas/Leg' }
+
+    Leg:
+      type: object
+      properties:
+        mode: { type: string, enum: [walk, bus, trolleybus, tram, metro] }
+        routeShortName: { type: string, nullable: true }
+        from: { $ref: '#/components/schemas/Stop' }
+        to: { $ref: '#/components/schemas/Stop' }
+        polyline:
+          type: array
+          items: { $ref: '#/components/schemas/LatLng' }
+        durationSeconds: { type: integer }
+        etaSeconds:
+          type: integer
+          nullable: true
+          description: time until the vehicle reaches boarding, if live data exists
+
+    Ticket:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        cityId: { type: string }
+        tariff: { type: string }
+        priceUah: { type: integer }
+        status: { type: string, enum: [awaiting_payment, active, used, expired, cancelled] }
+        purchasedAt: { type: string, format: date-time }
+        pass: { $ref: '#/components/schemas/Pass' }
+
+    Pass:
+      type: object
+      nullable: true
+      properties:
+        qrPayload: { type: string, description: signed token for the QR code }
+        validFrom: { type: string, format: date-time }
+        validTo: { type: string, format: date-time }
+
+    TicketWithPayment:
+      allOf:
+        - $ref: '#/components/schemas/Ticket'
+        - type: object
+          properties:
+            paymentUrl: { type: string, description: Monobank sandbox payment link }
+
+    ValidationResult:
+      type: object
+      properties:
+        valid: { type: boolean }
+        reason: { type: string, enum: [ok, expired, used, bad_signature, not_found] }
+        ticketId: { type: string, format: uuid, nullable: true }
+
+    UzTrain:
+      type: object
+      properties:
+        trainNumber: { type: string, example: "043K" }
+        from: { type: string }
+        to: { type: string }
+        departAt: { type: string, format: date-time }
+        arriveAt: { type: string, format: date-time }
+        deeplink: { type: string, description: link to booking.uz.gov.ua for payment }
+
+    FeedStatus:
+      type: object
+      properties:
+        cityId: { type: string }
+        source: { type: string }
+        online: { type: boolean }
+        lastUpdate: { type: string, format: date-time }
+        vehicleCount: { type: integer }

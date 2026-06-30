@@ -1,0 +1,30 @@
+# internal docs and agent context (local only)
+internal-docs/
+AGENTS.md
+
+# node
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# env
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# os / misc
+.DS_Store
+*.log
+.pdfbuild/
