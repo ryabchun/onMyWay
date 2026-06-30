@@ -87,14 +87,14 @@ flowchart LR
         T4["Tickets"]
         T5["More"]
     end
-    T1 --> RES["Results"]
+    T1 --> RES["Results (city or intercity)"]
     RES --> DET["Trip detail (live)"]
+    RES --> TR["Train leg with UZ deeplink"]
     T2 --> MF["Line filter"]
     T3 --> SB["Stop board"]
     T4 --> BUY["Buy"]
     BUY --> QR["QR pass"]
-    T5 --> UZS["UZ search"]
-    UZS --> HO["deeplink + route from station"]
+    T5 --> SET["City / language"]
 ```
 
 ## Main user flow

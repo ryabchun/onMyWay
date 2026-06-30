@@ -123,7 +123,7 @@ paths:
         - $ref: '#/components/parameters/CityId'
         - name: bbox
           in: query
-          description: "minLng,minLat,maxLng,maxLat"
+          description: 'minLng,minLat,maxLng,maxLat'
           schema: { type: string }
       responses:
         '200':
@@ -359,10 +359,10 @@ components:
       type: object
       properties:
         id: { type: string }
-        shortName: { type: string, example: "15A" }
-        longName: { type: string, example: "Trolleybus 15A Hidropark - Vokzal" }
+        shortName: { type: string, example: '15A' }
+        longName: { type: string, example: 'Trolleybus 15A Hidropark - Vokzal' }
         type: { type: string, enum: [bus, trolleybus, tram, metro], example: trolleybus }
-        color: { type: string, example: "#1E88E5" }
+        color: { type: string, example: '#1E88E5' }
 
     RouteDetail:
       allOf:
@@ -404,12 +404,12 @@ components:
       type: object
       properties:
         vehicleId: { type: string }
-        routeShortName: { type: string, example: "15A" }
+        routeShortName: { type: string, example: '15A' }
         lat: { type: number }
         lng: { type: number }
         speed: { type: number, description: km/h }
         bearing: { type: number, description: azimuth 0-359 }
-        govNumber: { type: string, example: "AM 0164 AD" }
+        govNumber: { type: string, example: 'AM 0164 AD' }
         timestamp: { type: string, format: date-time }
 
     Freshness:
@@ -425,7 +425,8 @@ components:
         routeShortName: { type: string }
         headsign: { type: string }
         etaSeconds: { type: integer }
-        realtime: { type: boolean, description: true if from a live position, false if from schedule }
+        realtime:
+          { type: boolean, description: true if from a live position, false if from schedule }
 
     JourneyRequest:
       type: object
@@ -453,7 +454,7 @@ components:
     Leg:
       type: object
       properties:
-        mode: { type: string, enum: [walk, bus, trolleybus, tram, metro] }
+        mode: { type: string, enum: [walk, bus, trolleybus, tram, metro, train] }
         routeShortName: { type: string, nullable: true }
         from: { $ref: '#/components/schemas/Stop' }
         to: { $ref: '#/components/schemas/Stop' }
@@ -465,6 +466,14 @@ components:
           type: integer
           nullable: true
           description: time until the vehicle reaches boarding, if live data exists
+        trainNumber:
+          type: string
+          nullable: true
+          description: set on train legs (intercity)
+        deeplink:
+          type: string
+          nullable: true
+          description: UZ purchase link on train legs (handoff, we do not sell)
 
     Ticket:
       type: object
@@ -502,7 +511,7 @@ components:
     UzTrain:
       type: object
       properties:
-        trainNumber: { type: string, example: "043K" }
+        trainNumber: { type: string, example: '043K' }
         from: { type: string }
         to: { type: string }
         departAt: { type: string, format: date-time }

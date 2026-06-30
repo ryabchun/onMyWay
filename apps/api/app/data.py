@@ -40,6 +40,11 @@ def sample_journey():
 
 
 @lru_cache
+def intercity_journey():
+    return _load("intercity_journey.json")
+
+
+@lru_cache
 def departures():
     return _load("departures.json")
 

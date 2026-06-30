@@ -828,7 +828,7 @@ export interface components {
         };
         Leg: {
             /** @enum {string} */
-            mode?: "walk" | "bus" | "trolleybus" | "tram" | "metro";
+            mode?: "walk" | "bus" | "trolleybus" | "tram" | "metro" | "train";
             routeShortName?: string | null;
             from?: components["schemas"]["Stop"];
             to?: components["schemas"]["Stop"];
@@ -836,6 +836,10 @@ export interface components {
             durationSeconds?: number;
             /** @description time until the vehicle reaches boarding, if live data exists */
             etaSeconds?: number | null;
+            /** @description set on train legs (intercity) */
+            trainNumber?: string | null;
+            /** @description UZ purchase link on train legs (handoff, we do not sell) */
+            deeplink?: string | null;
         };
         Ticket: {
             /** Format: uuid */
