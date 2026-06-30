@@ -1,0 +1,5 @@
+[
+  { "routeShortName": "1", "headsign": "вулиця Маликова", "etaSeconds": 120, "realtime": true },
+  { "routeShortName": "4", "headsign": "вулиця Маликова", "etaSeconds": 420, "realtime": true },
+  { "routeShortName": "15A", "headsign": "вулиця Маликова", "etaSeconds": 900, "realtime": false }
+]
