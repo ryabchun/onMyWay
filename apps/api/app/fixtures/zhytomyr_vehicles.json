@@ -1,0 +1,1355 @@
+{
+  "freshness": { "stale": false, "ageSeconds": 0, "source": "dozor" },
+  "vehicles": [
+    {
+      "vehicleId": "18907",
+      "routeShortName": "25",
+      "lat": 50.322019,
+      "lng": 28.754399,
+      "speed": 13,
+      "bearing": 189,
+      "govNumber": "AM 0159 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "18883",
+      "routeShortName": "25",
+      "lat": 50.269387,
+      "lng": 28.640443,
+      "speed": 20,
+      "bearing": 83,
+      "govNumber": "AM 0165 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "19270",
+      "routeShortName": "25",
+      "lat": 50.261126,
+      "lng": 28.676134,
+      "speed": 13,
+      "bearing": 236,
+      "govNumber": "AM 0164 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "18881",
+      "routeShortName": "25",
+      "lat": 50.27364,
+      "lng": 28.630486,
+      "speed": 32,
+      "bearing": 33,
+      "govNumber": "AM 0160 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "18180",
+      "routeShortName": "25",
+      "lat": 50.262202,
+      "lng": 28.678586,
+      "speed": 1,
+      "bearing": 335,
+      "govNumber": "AM 0145 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "19165",
+      "routeShortName": "25",
+      "lat": 50.279182,
+      "lng": 28.706115,
+      "speed": 26,
+      "bearing": 226,
+      "govNumber": "AM 0166 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17382",
+      "routeShortName": "25",
+      "lat": 50.284156,
+      "lng": 28.725218,
+      "speed": 36,
+      "bearing": 75,
+      "govNumber": "AM 4079 EX",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "9075",
+      "routeShortName": "1",
+      "lat": 50.266586,
+      "lng": 28.648808,
+      "speed": 0,
+      "bearing": 357,
+      "govNumber": "АМ 1865 АА",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "9078",
+      "routeShortName": "1",
+      "lat": 50.266261,
+      "lng": 28.648771,
+      "speed": 16,
+      "bearing": 180,
+      "govNumber": "АМ 1876 АА",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "9085",
+      "routeShortName": "1",
+      "lat": 50.241385,
+      "lng": 28.709686,
+      "speed": 33,
+      "bearing": 168,
+      "govNumber": "АМ 1874 АА",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17377",
+      "routeShortName": "30",
+      "lat": 50.256746,
+      "lng": 28.663898,
+      "speed": 0,
+      "bearing": 41,
+      "govNumber": "AM 4072 EX",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17375",
+      "routeShortName": "30",
+      "lat": 50.292934,
+      "lng": 28.6774,
+      "speed": 0,
+      "bearing": 105,
+      "govNumber": "AM 4069 EX",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17379",
+      "routeShortName": "30",
+      "lat": 50.249821,
+      "lng": 28.625639,
+      "speed": 35,
+      "bearing": 260,
+      "govNumber": "AM 4074 EX",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17376",
+      "routeShortName": "30",
+      "lat": 50.25291,
+      "lng": 28.6578,
+      "speed": 5,
+      "bearing": 194,
+      "govNumber": "AM 4071 EX",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17381",
+      "routeShortName": "30",
+      "lat": 50.275137,
+      "lng": 28.657926,
+      "speed": 0,
+      "bearing": 162,
+      "govNumber": "AM 4078 EX",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17306",
+      "routeShortName": "30",
+      "lat": 50.247675,
+      "lng": 28.655445,
+      "speed": 46,
+      "bearing": 23,
+      "govNumber": "AM 0338 CA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17305",
+      "routeShortName": "30",
+      "lat": 50.285613,
+      "lng": 28.65532,
+      "speed": 29,
+      "bearing": 357,
+      "govNumber": "AM 0337 CA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "9079",
+      "routeShortName": "33",
+      "lat": 50.267845,
+      "lng": 28.659465,
+      "speed": 0,
+      "bearing": 0,
+      "govNumber": "АМ 1863 АА",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "9072",
+      "routeShortName": "33",
+      "lat": 50.257961,
+      "lng": 28.69992,
+      "speed": 33,
+      "bearing": 242,
+      "govNumber": "АМ 1864 АА",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17277",
+      "routeShortName": "26",
+      "lat": 50.26519,
+      "lng": 28.685527,
+      "speed": 22,
+      "bearing": 237,
+      "govNumber": "АМ 7197 НТ",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17275",
+      "routeShortName": "26",
+      "lat": 50.279198,
+      "lng": 28.631398,
+      "speed": 9,
+      "bearing": 107,
+      "govNumber": "АМ 7195 НТ",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17289",
+      "routeShortName": "26",
+      "lat": 50.264083,
+      "lng": 28.683437,
+      "speed": 2,
+      "bearing": 98,
+      "govNumber": "AM 9723 BK",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17283",
+      "routeShortName": "26",
+      "lat": 50.281898,
+      "lng": 28.618126,
+      "speed": 30,
+      "bearing": 286,
+      "govNumber": "AM 1487 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17274",
+      "routeShortName": "26",
+      "lat": 50.242224,
+      "lng": 28.727467,
+      "speed": 0,
+      "bearing": 178,
+      "govNumber": "АМ 7194 НТ",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17287",
+      "routeShortName": "26",
+      "lat": 50.24642,
+      "lng": 28.710379,
+      "speed": 21,
+      "bearing": 185,
+      "govNumber": "AM 8445 CE",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17298",
+      "routeShortName": "58",
+      "lat": 50.253776,
+      "lng": 28.633929,
+      "speed": 17,
+      "bearing": 322,
+      "govNumber": "АМ 0128 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17300",
+      "routeShortName": "58",
+      "lat": 50.258607,
+      "lng": 28.701898,
+      "speed": 32,
+      "bearing": 254,
+      "govNumber": "AM 0103 AF",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17357",
+      "routeShortName": "58",
+      "lat": 50.259435,
+      "lng": 28.672482,
+      "speed": 26,
+      "bearing": 55,
+      "govNumber": "AM 1968 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "19162",
+      "routeShortName": "58",
+      "lat": 50.256758,
+      "lng": 28.664086,
+      "speed": 22,
+      "bearing": 260,
+      "govNumber": "AM 0162 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "19207",
+      "routeShortName": "58",
+      "lat": 50.263747,
+      "lng": 28.702792,
+      "speed": 7,
+      "bearing": 343,
+      "govNumber": "AM 0132 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17327",
+      "routeShortName": "58",
+      "lat": 50.249496,
+      "lng": 28.675149,
+      "speed": 12,
+      "bearing": 121,
+      "govNumber": "AM 1880 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "19694",
+      "routeShortName": "19А",
+      "lat": 50.245307,
+      "lng": 28.634413,
+      "speed": 30,
+      "bearing": 91,
+      "govNumber": "АМ 0277 АD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17309",
+      "routeShortName": "19А",
+      "lat": 50.26253,
+      "lng": 28.679515,
+      "speed": 0,
+      "bearing": 240,
+      "govNumber": "AM 0341 CA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "18181",
+      "routeShortName": "19А",
+      "lat": 50.260058,
+      "lng": 28.654217,
+      "speed": 38,
+      "bearing": 154,
+      "govNumber": "AM 0170 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "19210",
+      "routeShortName": "19А",
+      "lat": 50.272711,
+      "lng": 28.602086,
+      "speed": 3,
+      "bearing": 13,
+      "govNumber": "AM 0149 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17323",
+      "routeShortName": "19А",
+      "lat": 50.270328,
+      "lng": 28.706713,
+      "speed": 36,
+      "bearing": 138,
+      "govNumber": "AM 1825 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "18882",
+      "routeShortName": "19А",
+      "lat": 50.279109,
+      "lng": 28.632934,
+      "speed": 38,
+      "bearing": 286,
+      "govNumber": "AM 0147 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "19692",
+      "routeShortName": "18",
+      "lat": 50.258093,
+      "lng": 28.655842,
+      "speed": 41,
+      "bearing": 327,
+      "govNumber": "AM 0183 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "19693",
+      "routeShortName": "18",
+      "lat": 50.292501,
+      "lng": 28.722028,
+      "speed": 0,
+      "bearing": 115,
+      "govNumber": "AM 0184 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17384",
+      "routeShortName": "18",
+      "lat": 50.307909,
+      "lng": 28.604274,
+      "speed": 0,
+      "bearing": 10,
+      "govNumber": "AM 5745 CP",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17324",
+      "routeShortName": "18",
+      "lat": 50.255971,
+      "lng": 28.660642,
+      "speed": 0,
+      "bearing": 162,
+      "govNumber": "AM 1827 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17338",
+      "routeShortName": "10",
+      "lat": 50.261088,
+      "lng": 28.676065,
+      "speed": 0,
+      "bearing": 191,
+      "govNumber": "AM 1909 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17359",
+      "routeShortName": "10",
+      "lat": 50.261347,
+      "lng": 28.676953,
+      "speed": 7,
+      "bearing": 56,
+      "govNumber": "AM 1975 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17392",
+      "routeShortName": "10",
+      "lat": 50.240515,
+      "lng": 28.702068,
+      "speed": 2,
+      "bearing": 22,
+      "govNumber": "BC 5497 PH",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17408",
+      "routeShortName": "10",
+      "lat": 50.265442,
+      "lng": 28.686623,
+      "speed": 25,
+      "bearing": 53,
+      "govNumber": "AM 1953 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17337",
+      "routeShortName": "10",
+      "lat": 50.309418,
+      "lng": 28.669424,
+      "speed": 0,
+      "bearing": 283,
+      "govNumber": "AM 1908 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17343",
+      "routeShortName": "10",
+      "lat": 50.282545,
+      "lng": 28.655682,
+      "speed": 17,
+      "bearing": 189,
+      "govNumber": "AM 1918 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17386",
+      "routeShortName": "10",
+      "lat": 50.243233,
+      "lng": 28.688005,
+      "speed": 0,
+      "bearing": 0,
+      "govNumber": "AM 6163 EK",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17355",
+      "routeShortName": "10",
+      "lat": 50.28139,
+      "lng": 28.656091,
+      "speed": 0,
+      "bearing": 357,
+      "govNumber": "AM 1964 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17260",
+      "routeShortName": "14",
+      "lat": 50.259254,
+      "lng": 28.654965,
+      "speed": 36,
+      "bearing": 334,
+      "govNumber": "AM 1158 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17295",
+      "routeShortName": "14",
+      "lat": 50.280937,
+      "lng": 28.69329,
+      "speed": 0,
+      "bearing": 143,
+      "govNumber": "AM 7790 KM",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17292",
+      "routeShortName": "14",
+      "lat": 50.260646,
+      "lng": 28.653785,
+      "speed": 22,
+      "bearing": 145,
+      "govNumber": "AM 0634 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3687",
+      "routeShortName": "23",
+      "lat": 50.269531,
+      "lng": 28.648428,
+      "speed": 8,
+      "bearing": 356,
+      "govNumber": "АМ 5646 НН",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3628",
+      "routeShortName": "23",
+      "lat": 50.2319,
+      "lng": 28.706665,
+      "speed": 6,
+      "bearing": 146,
+      "govNumber": "АМ 5635 НН",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "6895",
+      "routeShortName": "23",
+      "lat": 50.255188,
+      "lng": 28.660971,
+      "speed": 0,
+      "bearing": 0,
+      "govNumber": "АМ 2664 НМ",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "5115",
+      "routeShortName": "23",
+      "lat": 50.226025,
+      "lng": 28.735913,
+      "speed": 6,
+      "bearing": 279,
+      "govNumber": "АМ 3584 НМ",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11750",
+      "routeShortName": "23",
+      "lat": 50.284529,
+      "lng": 28.602826,
+      "speed": 0,
+      "bearing": 127,
+      "govNumber": "АМ 5638 НН",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "19262",
+      "routeShortName": "19",
+      "lat": 50.299468,
+      "lng": 28.609265,
+      "speed": 0,
+      "bearing": 330,
+      "govNumber": "AM 0146 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17394",
+      "routeShortName": "19",
+      "lat": 50.249414,
+      "lng": 28.734495,
+      "speed": 47,
+      "bearing": 103,
+      "govNumber": "BC 5499 PH",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17340",
+      "routeShortName": "19",
+      "lat": 50.258893,
+      "lng": 28.671277,
+      "speed": 22,
+      "bearing": 58,
+      "govNumber": "AM 1913 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17345",
+      "routeShortName": "19",
+      "lat": 50.28299,
+      "lng": 28.61048,
+      "speed": 0,
+      "bearing": 0,
+      "govNumber": "AM 1922 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17346",
+      "routeShortName": "19",
+      "lat": 50.266629,
+      "lng": 28.712213,
+      "speed": 0,
+      "bearing": 325,
+      "govNumber": "AM 1923 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17405",
+      "routeShortName": "4",
+      "lat": 50.289134,
+      "lng": 28.655204,
+      "speed": 25,
+      "bearing": 198,
+      "govNumber": "AM 1916 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "18177",
+      "routeShortName": "4",
+      "lat": 50.273333,
+      "lng": 28.657989,
+      "speed": 0,
+      "bearing": 9,
+      "govNumber": "AM 0142 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "18178",
+      "routeShortName": "4",
+      "lat": 50.306016,
+      "lng": 28.653972,
+      "speed": 0,
+      "bearing": 52,
+      "govNumber": "AM 0143 AD",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17354",
+      "routeShortName": "4",
+      "lat": 50.258395,
+      "lng": 28.66315,
+      "speed": 0,
+      "bearing": 0,
+      "govNumber": "AM 1963 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17358",
+      "routeShortName": "4",
+      "lat": 50.234383,
+      "lng": 28.673694,
+      "speed": 18,
+      "bearing": 194,
+      "govNumber": "AM 1974 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17350",
+      "routeShortName": "4",
+      "lat": 50.248134,
+      "lng": 28.67887,
+      "speed": 20,
+      "bearing": 312,
+      "govNumber": "AM 1951 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "14139",
+      "routeShortName": "44",
+      "lat": 50.263966,
+      "lng": 28.682528,
+      "speed": 0,
+      "bearing": 240,
+      "govNumber": "АМ 5640 НН",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "8335",
+      "routeShortName": "44",
+      "lat": 50.239443,
+      "lng": 28.612503,
+      "speed": 13,
+      "bearing": 165,
+      "govNumber": "АМ 5645 НН",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "5585",
+      "routeShortName": "44",
+      "lat": 50.250756,
+      "lng": 28.70336,
+      "speed": 37,
+      "bearing": 359,
+      "govNumber": "АМ 5634 НН",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3666",
+      "routeShortName": "44",
+      "lat": 50.251148,
+      "lng": 28.656463,
+      "speed": 46,
+      "bearing": 213,
+      "govNumber": "АМ 5644 НН",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11799",
+      "routeShortName": "44",
+      "lat": 50.253173,
+      "lng": 28.664651,
+      "speed": 0,
+      "bearing": 123,
+      "govNumber": "АМ 5641 НН",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17364",
+      "routeShortName": "8",
+      "lat": 50.244026,
+      "lng": 28.686482,
+      "speed": 0,
+      "bearing": 312,
+      "govNumber": "AM 2864 CI",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17372",
+      "routeShortName": "8",
+      "lat": 50.237729,
+      "lng": 28.696227,
+      "speed": 30,
+      "bearing": 122,
+      "govNumber": "AM 2968 CI",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17410",
+      "routeShortName": "8",
+      "lat": 50.290994,
+      "lng": 28.63426,
+      "speed": 0,
+      "bearing": 32,
+      "govNumber": "AM 2971 CI",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17363",
+      "routeShortName": "8",
+      "lat": 50.269312,
+      "lng": 28.668887,
+      "speed": 12,
+      "bearing": 243,
+      "govNumber": "AM 2863 CI",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "17348",
+      "routeShortName": "8",
+      "lat": 50.27046,
+      "lng": 28.672721,
+      "speed": 13,
+      "bearing": 60,
+      "govNumber": "AM 1928 AA",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3708",
+      "routeShortName": "1А",
+      "lat": 50.26774,
+      "lng": 28.691581,
+      "speed": 0,
+      "bearing": 0,
+      "govNumber": "#7",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3609",
+      "routeShortName": "1А",
+      "lat": 50.253041,
+      "lng": 28.703833,
+      "speed": 5,
+      "bearing": 35,
+      "govNumber": "#69",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11757",
+      "routeShortName": "1А",
+      "lat": 50.23799,
+      "lng": 28.70129,
+      "speed": 19,
+      "bearing": 93,
+      "govNumber": "#027",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11798",
+      "routeShortName": "1А",
+      "lat": 50.251073,
+      "lng": 28.67098,
+      "speed": 6,
+      "bearing": 123,
+      "govNumber": "#031",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3643",
+      "routeShortName": "1Б",
+      "lat": 50.242693,
+      "lng": 28.6887,
+      "speed": 23,
+      "bearing": 321,
+      "govNumber": "#12",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3671",
+      "routeShortName": "1Б",
+      "lat": 50.26888,
+      "lng": 28.695268,
+      "speed": 13,
+      "bearing": 87,
+      "govNumber": "#215",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3660",
+      "routeShortName": "1Б",
+      "lat": 50.247726,
+      "lng": 28.70313,
+      "speed": 0,
+      "bearing": 186,
+      "govNumber": "#238",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11744",
+      "routeShortName": "1Б",
+      "lat": 50.251251,
+      "lng": 28.670768,
+      "speed": 6,
+      "bearing": 310,
+      "govNumber": "#014",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "5588",
+      "routeShortName": "2",
+      "lat": 50.283196,
+      "lng": 28.610703,
+      "speed": 0,
+      "bearing": 283,
+      "govNumber": "#008",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3658",
+      "routeShortName": "2",
+      "lat": 50.268063,
+      "lng": 28.692763,
+      "speed": 0,
+      "bearing": 0,
+      "govNumber": "#18",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11759",
+      "routeShortName": "2",
+      "lat": 50.257341,
+      "lng": 28.656521,
+      "speed": 25,
+      "bearing": 332,
+      "govNumber": "#018",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "9199",
+      "routeShortName": "2",
+      "lat": 50.276191,
+      "lng": 28.64617,
+      "speed": 26,
+      "bearing": 315,
+      "govNumber": "#290",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3656",
+      "routeShortName": "2",
+      "lat": 50.257795,
+      "lng": 28.66761,
+      "speed": 19,
+      "bearing": 55,
+      "govNumber": "#16",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "5598",
+      "routeShortName": "2",
+      "lat": 50.27023,
+      "lng": 28.648218,
+      "speed": 0,
+      "bearing": 0,
+      "govNumber": "#35",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "5117",
+      "routeShortName": "2",
+      "lat": 50.252674,
+      "lng": 28.70323,
+      "speed": 9,
+      "bearing": 164,
+      "govNumber": "#240",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3685",
+      "routeShortName": "3",
+      "lat": 50.253185,
+      "lng": 28.704001,
+      "speed": 12,
+      "bearing": 94,
+      "govNumber": "#274",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "5116",
+      "routeShortName": "3",
+      "lat": 50.256883,
+      "lng": 28.663813,
+      "speed": 0,
+      "bearing": 190,
+      "govNumber": "#039",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "5591",
+      "routeShortName": "3",
+      "lat": 50.276783,
+      "lng": 28.645205,
+      "speed": 26,
+      "bearing": 301,
+      "govNumber": "#28",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "5136",
+      "routeShortName": "3",
+      "lat": 50.281345,
+      "lng": 28.620006,
+      "speed": 25,
+      "bearing": 106,
+      "govNumber": "#67",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11793",
+      "routeShortName": "3",
+      "lat": 50.243514,
+      "lng": 28.702685,
+      "speed": 0,
+      "bearing": 343,
+      "govNumber": "#042",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "5587",
+      "routeShortName": "3",
+      "lat": 50.259778,
+      "lng": 28.654536,
+      "speed": 9,
+      "bearing": 147,
+      "govNumber": "#003",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3596",
+      "routeShortName": "3",
+      "lat": 50.248678,
+      "lng": 28.677533,
+      "speed": 9,
+      "bearing": 122,
+      "govNumber": "#84",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11765",
+      "routeShortName": "4A",
+      "lat": 50.281545,
+      "lng": 28.656098,
+      "speed": 0,
+      "bearing": 350,
+      "govNumber": "#017",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3657",
+      "routeShortName": "4A",
+      "lat": 50.282048,
+      "lng": 28.655765,
+      "speed": 21,
+      "bearing": 183,
+      "govNumber": "#229",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11788",
+      "routeShortName": "4A",
+      "lat": 50.242651,
+      "lng": 28.688578,
+      "speed": 10,
+      "bearing": 136,
+      "govNumber": "#028",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11771",
+      "routeShortName": "4A",
+      "lat": 50.240408,
+      "lng": 28.692051,
+      "speed": 0,
+      "bearing": 316,
+      "govNumber": "#020",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "8337",
+      "routeShortName": "4",
+      "lat": 50.27836,
+      "lng": 28.65671,
+      "speed": 20,
+      "bearing": 168,
+      "govNumber": "#231",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11769",
+      "routeShortName": "4",
+      "lat": 50.257913,
+      "lng": 28.66358,
+      "speed": 21,
+      "bearing": 337,
+      "govNumber": "#037",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11774",
+      "routeShortName": "4",
+      "lat": 50.265381,
+      "lng": 28.658371,
+      "speed": 23,
+      "bearing": 350,
+      "govNumber": "#034",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3652",
+      "routeShortName": "4",
+      "lat": 50.288383,
+      "lng": 28.655005,
+      "speed": 24,
+      "bearing": 20,
+      "govNumber": "#006",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "3598",
+      "routeShortName": "4",
+      "lat": 50.258096,
+      "lng": 28.66897,
+      "speed": 0,
+      "bearing": 50,
+      "govNumber": "#002",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11760",
+      "routeShortName": "5",
+      "lat": 50.24523,
+      "lng": 28.644909,
+      "speed": 23,
+      "bearing": 275,
+      "govNumber": "#021",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11747",
+      "routeShortName": "5",
+      "lat": 50.269099,
+      "lng": 28.697055,
+      "speed": 0,
+      "bearing": 322,
+      "govNumber": "#032",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "6697",
+      "routeShortName": "5",
+      "lat": 50.251966,
+      "lng": 28.659933,
+      "speed": 7,
+      "bearing": 5,
+      "govNumber": "#005",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11761",
+      "routeShortName": "7A",
+      "lat": 50.267684,
+      "lng": 28.645158,
+      "speed": 4,
+      "bearing": 322,
+      "govNumber": "#038",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "5120",
+      "routeShortName": "7A",
+      "lat": 50.264113,
+      "lng": 28.683366,
+      "speed": 0,
+      "bearing": 0,
+      "govNumber": "#32",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11768",
+      "routeShortName": "7A",
+      "lat": 50.237575,
+      "lng": 28.737756,
+      "speed": 0,
+      "bearing": 13,
+      "govNumber": "#025",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "5594",
+      "routeShortName": "10",
+      "lat": 50.260441,
+      "lng": 28.721038,
+      "speed": 7,
+      "bearing": 343,
+      "govNumber": "#271",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11797",
+      "routeShortName": "10",
+      "lat": 50.271158,
+      "lng": 28.699778,
+      "speed": 20,
+      "bearing": 54,
+      "govNumber": "#048",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "6654",
+      "routeShortName": "10",
+      "lat": 50.277823,
+      "lng": 28.640546,
+      "speed": 0,
+      "bearing": 311,
+      "govNumber": "#016",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11792",
+      "routeShortName": "10",
+      "lat": 50.277506,
+      "lng": 28.641261,
+      "speed": 0,
+      "bearing": 90,
+      "govNumber": "#040",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "6692",
+      "routeShortName": "15А",
+      "lat": 50.253641,
+      "lng": 28.706803,
+      "speed": 0,
+      "bearing": 289,
+      "govNumber": "#001",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11762",
+      "routeShortName": "15А",
+      "lat": 50.252573,
+      "lng": 28.661596,
+      "speed": 11,
+      "bearing": 2,
+      "govNumber": "#012",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11746",
+      "routeShortName": "15А",
+      "lat": 50.244905,
+      "lng": 28.628975,
+      "speed": 31,
+      "bearing": 76,
+      "govNumber": "#044",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11758",
+      "routeShortName": "15А",
+      "lat": 50.246123,
+      "lng": 28.676053,
+      "speed": 14,
+      "bearing": 223,
+      "govNumber": "#019",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11806",
+      "routeShortName": "15А",
+      "lat": 50.266709,
+      "lng": 28.68975,
+      "speed": 31,
+      "bearing": 51,
+      "govNumber": "#046",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11756",
+      "routeShortName": "15А",
+      "lat": 50.246691,
+      "lng": 28.654383,
+      "speed": 39,
+      "bearing": 216,
+      "govNumber": "#050",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11790",
+      "routeShortName": "15",
+      "lat": 50.245091,
+      "lng": 28.645605,
+      "speed": 27,
+      "bearing": 99,
+      "govNumber": "#033",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11803",
+      "routeShortName": "15",
+      "lat": 50.25228,
+      "lng": 28.660796,
+      "speed": 0,
+      "bearing": 262,
+      "govNumber": "#041",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11787",
+      "routeShortName": "15",
+      "lat": 50.239709,
+      "lng": 28.693039,
+      "speed": 20,
+      "bearing": 140,
+      "govNumber": "#029",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11766",
+      "routeShortName": "15",
+      "lat": 50.247976,
+      "lng": 28.70324,
+      "speed": 18,
+      "bearing": 1,
+      "govNumber": "#024",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "5121",
+      "routeShortName": "Т",
+      "lat": 50.252786,
+      "lng": 28.708463,
+      "speed": 19,
+      "bearing": 274,
+      "govNumber": "Т-26",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "6690",
+      "routeShortName": "Т",
+      "lat": 50.259213,
+      "lng": 28.659308,
+      "speed": 0,
+      "bearing": 0,
+      "govNumber": "Т-31",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "6668",
+      "routeShortName": "Т",
+      "lat": 50.257758,
+      "lng": 28.683078,
+      "speed": 0,
+      "bearing": 0,
+      "govNumber": "Т-30",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "6696",
+      "routeShortName": "Т",
+      "lat": 50.258719,
+      "lng": 28.686575,
+      "speed": 11,
+      "bearing": 134,
+      "govNumber": "Т-24",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "11775",
+      "routeShortName": "Т",
+      "lat": 50.250285,
+      "lng": 28.722095,
+      "speed": 0,
+      "bearing": 0,
+      "govNumber": "Т-21",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    },
+    {
+      "vehicleId": "5109",
+      "routeShortName": "Т",
+      "lat": 50.258373,
+      "lng": 28.669056,
+      "speed": 16,
+      "bearing": 148,
+      "govNumber": "T-153",
+      "timestamp": "2026-06-30T14:31:39.741238+00:00"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "zhytomyr",
+    "name": "Zhytomyr",
+    "bbox": [28.55, 50.2, 28.75, 50.31],
+    "hasLive": true,
+    "hasRouting": true,
+    "adapter": "dozor"
+  },
+  {
+    "id": "lviv",
+    "name": "Lviv",
+    "bbox": [23.9, 49.78, 24.12, 49.89],
+    "hasLive": true,
+    "hasRouting": true,
+    "adapter": "ua-gis"
+  },
+  {
+    "id": "kyiv",
+    "name": "Kyiv",
+    "bbox": [30.3, 50.3, 30.8, 50.6],
+    "hasLive": false,
+    "hasRouting": false,
+    "adapter": "kyiv"
+  }
+]
