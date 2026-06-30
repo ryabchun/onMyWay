@@ -1,0 +1,5 @@
+npx --no-install commitlint --edit "$1" || exit 1
+if grep -qiE 'co-authored-by|generated with' "$1"; then
+  echo "commit message must not contain co-authored-by or AI signatures"
+  exit 1
+fi

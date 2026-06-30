@@ -28,3 +28,6 @@ venv/
 .DS_Store
 *.log
 .pdfbuild/
+
+# husky internals
+.husky/_/
