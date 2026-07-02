@@ -1,6 +1,8 @@
 import { useNavigate } from 'react-router-dom'
-import { Footprints, ChevronRight, TrainFront } from 'lucide-react'
+import { ChevronRight, Footprints, TrainFront } from 'lucide-react'
+import { LineBadge } from '@/components/LineBadge'
 import { Card } from '@/components/ui/card'
+import { useApp } from '@/store/app'
 import { useJourney } from '@/store/journey'
 import type { Itinerary } from '@/lib/api'
 
@@ -23,8 +25,10 @@ function Legs({ itinerary }: { itinerary: Itinerary }) {
               <TrainFront size={12} />
               {leg.trainNumber}
             </span>
+          ) : leg.routeShortName ? (
+            <LineBadge label={leg.routeShortName} type={leg.mode} className="h-6 min-w-8 text-xs" />
           ) : (
-            <span className="text-primary">{leg.routeShortName}</span>
+            <span>{leg.mode}</span>
           )}
         </span>
       ))}
@@ -34,12 +38,13 @@ function Legs({ itinerary }: { itinerary: Itinerary }) {
 
 export default function ResultsPage() {
   const { results, setSelected } = useJourney()
+  const { lang } = useApp()
   const navigate = useNavigate()
 
   if (results.length === 0) {
     return (
       <div className="grid h-full place-items-center p-6 text-center text-sm text-muted-foreground">
-        No route yet. Plan one on the Route tab.
+        {lang === 'UA' ? 'Маршрут ще не побудований.' : 'No route yet. Plan one on the Route tab.'}
       </div>
     )
   }
@@ -47,7 +52,7 @@ export default function ResultsPage() {
   return (
     <div className="h-full overflow-auto">
       <div className="mx-auto max-w-md space-y-3 p-4">
-        <h1 className="text-xl font-semibold">Options</h1>
+        <h1 className="text-xl font-semibold">{lang === 'UA' ? 'Варіанти' : 'Options'}</h1>
         {results.map((it, i) => (
           <Card
             key={i}
@@ -57,13 +62,22 @@ export default function ResultsPage() {
             }}
             className="cursor-pointer p-4 transition-colors hover:bg-accent"
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-lg font-semibold">{mins(it.durationSeconds)}</div>
                 <div className="text-xs text-muted-foreground">
-                  {hhmm(it.departAt)} - {hhmm(it.arriveAt)} · {it.transfers} transfer
-                  {it.transfers === 1 ? '' : 's'}
+                  {hhmm(it.departAt)} - {hhmm(it.arriveAt)} - {it.transfers}{' '}
+                  {lang === 'UA' ? 'перес.' : `transfer${it.transfers === 1 ? '' : 's'}`}
                 </div>
+              </div>
+              <div className="rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
+                {it.legs.some((leg) => leg.etaSeconds != null)
+                  ? lang === 'UA'
+                    ? 'live'
+                    : 'live'
+                  : lang === 'UA'
+                    ? 'розклад'
+                    : 'scheduled'}
               </div>
               <ChevronRight size={18} className="text-muted-foreground" />
             </div>

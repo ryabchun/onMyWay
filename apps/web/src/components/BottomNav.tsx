@@ -1,16 +1,19 @@
 import { NavLink } from 'react-router-dom'
 import { Clock, Map, Menu, Navigation, Ticket } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useApp } from '@/store/app'
 
 const tabs = [
-  { to: '/', label: 'Route', Icon: Navigation },
-  { to: '/map', label: 'Map', Icon: Map },
-  { to: '/departures', label: 'Departures', Icon: Clock },
-  { to: '/tickets', label: 'Tickets', Icon: Ticket },
-  { to: '/more', label: 'More', Icon: Menu },
+  { to: '/', label: 'route' as const, Icon: Navigation },
+  { to: '/map', label: 'map' as const, Icon: Map },
+  { to: '/departures', label: 'departures' as const, Icon: Clock },
+  { to: '/tickets', label: 'tickets' as const, Icon: Ticket },
+  { to: '/more', label: 'more' as const, Icon: Menu },
 ]
 
 export function BottomNav() {
+  const { t } = useApp()
+
   return (
     <nav className="flex border-t bg-background">
       {tabs.map(({ to, label, Icon }) => (
@@ -26,7 +29,7 @@ export function BottomNav() {
           }
         >
           <Icon size={20} />
-          {label}
+          {t(label)}
         </NavLink>
       ))}
     </nav>

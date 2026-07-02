@@ -1,21 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { MapPin, Bus, TrainFront } from 'lucide-react'
 import { geocode } from '@/lib/geo'
-import type { Place, Stop } from '@/lib/api'
-
-const CITIES: Place[] = [
-  { name: 'Kyiv', lat: 50.4399, lng: 30.4885 },
-  { name: 'Lviv', lat: 49.8419, lng: 24.0315 },
-  { name: 'Odesa', lat: 46.4774, lng: 30.7326 },
-  { name: 'Dnipro', lat: 48.4709, lng: 35.0404 },
-  { name: 'Kharkiv', lat: 49.9883, lng: 36.2298 },
-]
+import { searchPlaces, type City, type Place, type Stop } from '@/lib/api'
 
 interface Props {
   id?: string
   label: string
   stops: Stop[]
+  cityId: string
+  cities: City[]
   value: Place | null
+  bbox?: number[]
+  placeholder?: string
   onPick: (place: Place) => void
 }
 
@@ -23,7 +19,17 @@ interface Option extends Place {
   kind: 'city' | 'stop' | 'address'
 }
 
-export function PlaceSearch({ id, label, stops, value, onPick }: Props) {
+export function PlaceSearch({
+  id,
+  label,
+  stops,
+  cityId,
+  cities,
+  value,
+  bbox,
+  placeholder,
+  onPick,
+}: Props) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [options, setOptions] = useState<Option[]>([])
@@ -35,9 +41,14 @@ export function PlaceSearch({ id, label, stops, value, onPick }: Props) {
       setOptions([])
       return
     }
-    const cityMatches: Option[] = CITIES.filter((c) => c.name.toLowerCase().includes(q)).map(
-      (c) => ({ kind: 'city', ...c }),
-    )
+    const cityMatches: Option[] = cities
+      .filter((c) => c.name.toLowerCase().includes(q))
+      .map((c) => ({
+        kind: 'city',
+        name: c.name,
+        lat: (c.bbox[1] + c.bbox[3]) / 2,
+        lng: (c.bbox[0] + c.bbox[2]) / 2,
+      }))
     const stopMatches: Option[] = stops
       .filter((s) => s.name.toLowerCase().includes(q))
       .slice(0, 5)
@@ -46,11 +57,17 @@ export function PlaceSearch({ id, label, stops, value, onPick }: Props) {
 
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(async () => {
-      const places = await geocode(query)
-      const addrs: Option[] = places.map((p) => ({ kind: 'address', ...p }))
+      const backendPlaces = await searchPlaces(cityId, query).catch(() => [])
+      const places = backendPlaces.length ? backendPlaces : await geocode(query, bbox)
+      const addrs: Option[] = places.map((p) => ({
+        kind: p.kind === 'city' || p.kind === 'stop' ? p.kind : 'address',
+        name: p.name,
+        lat: p.lat,
+        lng: p.lng,
+      }))
       setOptions([...cityMatches, ...stopMatches, ...addrs])
     }, 350)
-  }, [query, stops])
+  }, [bbox, cities, cityId, query, stops])
 
   const icon = (kind: Option['kind']) => {
     if (kind === 'city') return <TrainFront size={14} className="shrink-0 text-primary" />
@@ -64,7 +81,7 @@ export function PlaceSearch({ id, label, stops, value, onPick }: Props) {
       <input
         id={id}
         className="w-full rounded-md border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        placeholder="Stop, address or city"
+        placeholder={placeholder ?? 'Stop, address or city'}
         value={open ? query : (value?.name ?? '')}
         onFocus={() => {
           setOpen(true)

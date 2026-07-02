@@ -3,30 +3,38 @@ import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Button } from '@/components/ui/button'
 import { reverseGeocode } from '@/lib/geo'
+import { useApp } from '@/store/app'
 import type { Place } from '@/lib/api'
 
-const ZHYTOMYR: [number, number] = [28.658, 50.255]
-
-const OSM_STYLE: maplibregl.StyleSpecification = {
-  version: 8,
-  sources: {
-    osm: {
-      type: 'raster',
-      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-      tileSize: 256,
-      attribution: '© OpenStreetMap',
+function rasterStyle(
+  tileUrl: string,
+  tileSize: number,
+  attribution: string,
+): maplibregl.StyleSpecification {
+  return {
+    version: 8,
+    sources: {
+      map: {
+        type: 'raster',
+        tiles: [tileUrl],
+        tileSize,
+        attribution,
+      },
     },
-  },
-  layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
+    layers: [{ id: 'map', type: 'raster', source: 'map' }],
+  }
 }
 
 export function MapPicker({
   onPick,
   onClose,
+  center,
 }: {
   onPick: (p: Place) => void
   onClose: () => void
+  center: [number, number]
 }) {
+  const { config } = useApp()
   const container = useRef<HTMLDivElement>(null)
   const marker = useRef<maplibregl.Marker | null>(null)
   const point = useRef<{ lat: number; lng: number } | null>(null)
@@ -36,18 +44,18 @@ export function MapPicker({
     if (!container.current) return
     const m = new maplibregl.Map({
       container: container.current,
-      style: OSM_STYLE,
-      center: ZHYTOMYR,
+      style: rasterStyle(config.map.tileUrl, config.map.tileSize, config.map.attribution),
+      center,
       zoom: 13,
     })
     m.on('click', (e) => {
       point.current = { lat: e.lngLat.lat, lng: e.lngLat.lng }
-      if (!marker.current) marker.current = new maplibregl.Marker({ color: '#2563eb' })
+      if (!marker.current) marker.current = new maplibregl.Marker({ color: '#FF7429' })
       marker.current.setLngLat(e.lngLat).addTo(m)
       setPicked(true)
     })
     return () => m.remove()
-  }, [])
+  }, [center, config.map.attribution, config.map.tileSize, config.map.tileUrl])
 
   const confirm = async () => {
     if (!point.current) return

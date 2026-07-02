@@ -3,7 +3,7 @@ info:
   title: onMyWay API
   version: 0.1.0
   description: >
-    API for a unified public transport app (jakdojade-style) for Ukrainian cities.
+    API for a unified public transport app for Ukrainian cities.
     Canonical data is GTFS and GTFS-RT; city sources are normalized by adapters.
     Contract for parallel frontend and backend work.
 servers:
@@ -82,6 +82,53 @@ paths:
               schema: { $ref: '#/components/schemas/City' }
         '404': { description: city not found }
 
+  /config/client:
+    get:
+      tags: [system]
+      summary: Client runtime configuration
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClientConfig' }
+
+  /me/preferences:
+    get:
+      tags: [auth]
+      summary: Current user preferences
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserPreferences' }
+
+  /me/profile:
+    get:
+      tags: [auth]
+      summary: Current user profile
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserProfile' }
+    put:
+      tags: [auth]
+      summary: Update current user preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserPreferences' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserPreferences' }
+
   /cities/{cityId}/routes:
     get:
       tags: [network]
@@ -133,6 +180,25 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Stop' }
+
+  /cities/{cityId}/places/search:
+    get:
+      tags: [network]
+      summary: Search city-scoped stops, cities, and address-like places
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Place' }
 
   /cities/{cityId}/vehicles:
     get:
@@ -194,7 +260,7 @@ paths:
   /tickets:
     get:
       tags: [tickets]
-      summary: My tickets (wallet)
+      summary: My tickets
       security: [{ bearerAuth: [] }]
       responses:
         '200':
@@ -224,6 +290,21 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/TicketWithPayment' }
+
+  /cities/{cityId}/ticket-products:
+    get:
+      tags: [tickets]
+      summary: City-specific ticket products for the ticket store
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TicketProduct' }
 
   /tickets/{ticketId}:
     get:
@@ -354,6 +435,85 @@ components:
         hasLive: { type: boolean }
         hasRouting: { type: boolean }
         adapter: { type: string, example: dozor }
+        currency: { type: string, example: UAH }
+        transportModes:
+          type: array
+          items: { $ref: '#/components/schemas/TransportMode' }
+        plannerOptions: { $ref: '#/components/schemas/PlannerOptions' }
+        polling: { $ref: '#/components/schemas/PollingConfig' }
+
+    TransportMode:
+      type: object
+      properties:
+        id: { type: string, example: trolleybus }
+        label: { type: string, example: Тролейбуси }
+        labelEn: { type: string, example: Trolleybuses }
+        icon: { type: string, example: trolleybus }
+        order: { type: integer }
+        defaultEnabled: { type: boolean }
+
+    PlannerOptions:
+      type: object
+      properties:
+        modes:
+          type: array
+          items: { type: string }
+        defaultMode: { type: string, example: optimal }
+        supportsAvoidChanges: { type: boolean }
+        supportsLowFloor: { type: boolean }
+        supportsPreferredLines: { type: boolean }
+        supportsArriveBy: { type: boolean }
+
+    PollingConfig:
+      type: object
+      properties:
+        mapSeconds: { type: integer, example: 10 }
+        tripSeconds: { type: integer, example: 10 }
+        departuresSeconds: { type: integer, example: 15 }
+
+    MapConfig:
+      type: object
+      properties:
+        style: { type: string, example: raster }
+        tileUrl: { type: string, example: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' }
+        tileSize: { type: integer, example: 256 }
+        attribution: { type: string, example: OpenStreetMap }
+
+    ClientConfig:
+      type: object
+      properties:
+        defaultLanguage: { type: string, example: UA }
+        supportedLanguages:
+          type: array
+          items: { type: string }
+        map: { $ref: '#/components/schemas/MapConfig' }
+
+    UserPreferences:
+      type: object
+      properties:
+        language: { type: string, example: UA }
+        cityId: { type: string, example: zhytomyr }
+        recentPlaces:
+          type: array
+          items: { $ref: '#/components/schemas/Place' }
+        favoriteStopIds:
+          type: array
+          items: { type: string }
+        favoriteRouteIds:
+          type: array
+          items: { type: string }
+        planner:
+          type: object
+          additionalProperties: true
+        appearance:
+          type: object
+          additionalProperties: true
+
+    UserProfile:
+      type: object
+      properties:
+        email: { type: string, example: demo@onmyway.ua }
+        displayName: { type: string, example: Demo user }
 
     Route:
       type: object
@@ -384,6 +544,14 @@ components:
         name: { type: string }
         lat: { type: number }
         lng: { type: number }
+
+    Place:
+      type: object
+      properties:
+        name: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+        kind: { type: string, example: stop }
 
     LatLng:
       type: object
@@ -481,7 +649,9 @@ components:
         id: { type: string, format: uuid }
         cityId: { type: string }
         tariff: { type: string }
-        priceUah: { type: integer }
+        price:
+          { type: integer, description: amount in minor units (kopiykas/cents), e.g. 1400 = 14.00 }
+        currency: { type: string, example: UAH }
         status: { type: string, enum: [awaiting_payment, active, used, expired, cancelled] }
         purchasedAt: { type: string, format: date-time }
         pass: { $ref: '#/components/schemas/Pass' }
@@ -500,6 +670,24 @@ components:
         - type: object
           properties:
             paymentUrl: { type: string, description: Monobank sandbox payment link }
+
+    TicketProduct:
+      type: object
+      properties:
+        id: { type: string, example: ztm-bank-single }
+        cityId: { type: string, example: zhytomyr }
+        name: { type: string, example: Разова поїздка }
+        nameEn: { type: string, example: Single ride }
+        description: { type: string }
+        descriptionEn: { type: string }
+        price:
+          { type: integer, description: amount in minor units (kopiykas/cents), e.g. 1400 = 14.00 }
+        currency: { type: string, example: UAH }
+        kind: { type: string, example: single_ride }
+        quantity: { type: integer, example: 1 }
+        validityMinutes: { type: integer, nullable: true }
+        activationMode: { type: string, example: on_validation }
+        concession: { type: boolean }
 
     ValidationResult:
       type: object

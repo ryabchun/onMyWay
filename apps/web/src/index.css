@@ -4,24 +4,32 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+    --background: 318 43% 98%;
+    --foreground: 251 47% 13%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --primary: 221 83% 53%;
+    --card-foreground: 251 47% 13%;
+    --muted: 306 31% 94%;
+    --muted-foreground: 268 17% 43%;
+    --border: 291 25% 86%;
+    --input: 291 25% 86%;
+    --primary: 20 100% 58%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 222 47% 11%;
+    --secondary: 274 36% 91%;
+    --secondary-foreground: 258 62% 20%;
+    --accent: 328 93% 92%;
+    --accent-foreground: 321 79% 31%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --ring: 221 83% 53%;
+    --ring: 20 100% 58%;
     --radius: 0.65rem;
+    --brand: 252 52% 14%;
+    --brand-foreground: 0 0% 100%;
+    --brand-action: 20 100% 58%;
+    --brand-action-foreground: 0 0% 100%;
+    --brand-hot: 328 75% 53%;
+    --brand-cyan: 187 85% 55%;
+    --ticket: 258 50% 18%;
+    --ticket-foreground: 0 0% 100%;
   }
   * {
     @apply border-border;
@@ -32,6 +40,30 @@
     height: 100%;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply overflow-x-hidden bg-background text-foreground antialiased;
+  }
+}
+
+@layer utilities {
+  .bg-brand {
+    background-color: hsl(var(--brand));
+  }
+  .text-brand-foreground {
+    color: hsl(var(--brand-foreground));
+  }
+  .bg-brand-action {
+    background-color: hsl(var(--brand-action));
+  }
+  .text-brand-action-foreground {
+    color: hsl(var(--brand-action-foreground));
+  }
+  .hover\:bg-brand-action\/90:hover {
+    background-color: hsl(var(--brand-action) / 0.9);
+  }
+  .bg-ticket {
+    background-color: hsl(var(--ticket));
+  }
+  .text-ticket-foreground {
+    color: hsl(var(--ticket-foreground));
   }
 }

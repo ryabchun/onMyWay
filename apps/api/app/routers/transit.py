@@ -6,17 +6,22 @@ from fastapi import APIRouter, HTTPException, Query
 from .. import data
 from ..models import (
     City,
+    ClientConfig,
     Departure,
     FeedStatus,
     Itinerary,
+    Place,
     Route,
     RouteDetail,
     Stop,
+    UserProfile,
+    UserPreferences,
     UzTrain,
     VehicleFeed,
 )
 
 router = APIRouter()
+_preferences = UserPreferences()
 
 
 def _city(city_id: str) -> dict:
@@ -24,6 +29,47 @@ def _city(city_id: str) -> dict:
     if city is None:
         raise HTTPException(status_code=404, detail="city not found")
     return city
+
+
+def _city_center(city: dict) -> Place:
+    min_lng, min_lat, max_lng, max_lat = city["bbox"]
+    return Place(
+        name=city["name"],
+        lat=(min_lat + max_lat) / 2,
+        lng=(min_lng + max_lng) / 2,
+        kind="city",
+    )
+
+
+@router.get("/config/client", response_model=ClientConfig, tags=["system"])
+def client_config():
+    return {
+        "defaultLanguage": "UA",
+        "supportedLanguages": ["UA", "EN"],
+        "map": {
+            "style": "raster",
+            "tileUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            "tileSize": 256,
+            "attribution": "OpenStreetMap",
+        },
+    }
+
+
+@router.get("/me/preferences", response_model=UserPreferences, tags=["auth"])
+def get_preferences():
+    return _preferences
+
+
+@router.get("/me/profile", response_model=UserProfile, tags=["auth"])
+def get_profile():
+    return UserProfile()
+
+
+@router.put("/me/preferences", response_model=UserPreferences, tags=["auth"])
+def put_preferences(prefs: UserPreferences):
+    global _preferences
+    _preferences = prefs
+    return _preferences
 
 
 @router.get("/cities", response_model=list[City], tags=["cities"])
@@ -55,6 +101,30 @@ def get_route(city_id: str, route_id: str):
 def list_stops(city_id: str, bbox: str | None = None):
     _city(city_id)
     return data.stops() if city_id == "zhytomyr" else []
+
+
+@router.get("/cities/{city_id}/places/search", response_model=list[Place], tags=["network"])
+def search_places(city_id: str, q: str = Query("")):
+    city = _city(city_id)
+    query = q.strip().lower()
+    places: list[Place] = []
+    if city_id == "zhytomyr" and query:
+        places.extend(
+            Place(name=s["name"], lat=s["lat"], lng=s["lng"], kind="stop")
+            for s in data.stops()
+            if query in s["name"].lower()
+        )
+    places.extend(
+        _city_center(c)
+        for c in data.cities()
+        if query and query in c["name"].lower()
+    )
+    if not places and query:
+        center = _city_center(city)
+        center.name = q
+        center.kind = "address"
+        places.append(center)
+    return places[:8]
 
 
 @router.get("/cities/{city_id}/vehicles", response_model=VehicleFeed, tags=["live"])

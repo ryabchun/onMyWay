@@ -15,6 +15,30 @@ class AuthToken(BaseModel):
     tokenType: str = "bearer"
 
 
+class TransportMode(BaseModel):
+    id: str
+    label: str
+    labelEn: str
+    icon: str
+    order: int
+    defaultEnabled: bool = True
+
+
+class PlannerOptions(BaseModel):
+    modes: list[str] = Field(default_factory=lambda: ["convenient", "optimal", "fast"])
+    defaultMode: str = "optimal"
+    supportsAvoidChanges: bool = True
+    supportsLowFloor: bool = False
+    supportsPreferredLines: bool = False
+    supportsArriveBy: bool = True
+
+
+class PollingConfig(BaseModel):
+    mapSeconds: int = 10
+    tripSeconds: int = 10
+    departuresSeconds: int = 15
+
+
 class City(BaseModel):
     id: str
     name: str
@@ -22,6 +46,45 @@ class City(BaseModel):
     hasLive: bool
     hasRouting: bool
     adapter: str
+    currency: str = "UAH"
+    transportModes: list[TransportMode] = Field(default_factory=list)
+    plannerOptions: PlannerOptions | None = None
+    polling: PollingConfig | None = None
+
+
+class MapConfig(BaseModel):
+    style: str = "raster"
+    tileUrl: str
+    tileSize: int = 256
+    attribution: str = "OpenStreetMap"
+
+
+class ClientConfig(BaseModel):
+    defaultLanguage: str = "UA"
+    supportedLanguages: list[str] = Field(default_factory=lambda: ["UA", "EN"])
+    map: MapConfig
+
+
+class UserPreferences(BaseModel):
+    language: str = "UA"
+    cityId: str = "zhytomyr"
+    recentPlaces: list["Place"] = Field(default_factory=list)
+    favoriteStopIds: list[str] = Field(default_factory=list)
+    favoriteRouteIds: list[str] = Field(default_factory=list)
+    planner: dict = Field(default_factory=dict)
+    appearance: dict = Field(default_factory=lambda: {"darkMode": False})
+
+
+class UserProfile(BaseModel):
+    email: str = "demo@onmyway.ua"
+    displayName: str = "Demo user"
+
+
+class Place(BaseModel):
+    name: str
+    lat: float
+    lng: float
+    kind: str = "address"
 
 
 class Route(BaseModel):
@@ -119,7 +182,8 @@ class Ticket(BaseModel):
     id: str
     cityId: str
     tariff: str
-    priceUah: int
+    price: int  # minor units (kopiykas), e.g. 1400 = 14.00 UAH
+    currency: str = "UAH"
     status: str
     purchasedAt: str
     pass_: Annotated[Optional[Pass], Field(alias="pass")] = None
@@ -129,6 +193,22 @@ class Ticket(BaseModel):
 
 class TicketWithPayment(Ticket):
     paymentUrl: str
+
+
+class TicketProduct(BaseModel):
+    id: str
+    cityId: str
+    name: str
+    nameEn: str
+    description: str
+    descriptionEn: str
+    price: int  # minor units (kopiykas), e.g. 1400 = 14.00 UAH
+    currency: str = "UAH"
+    kind: str
+    quantity: int
+    validityMinutes: int | None = None
+    activationMode: str = "on_purchase"
+    concession: bool = False
 
 
 class ValidationResult(BaseModel):
