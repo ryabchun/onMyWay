@@ -1,28 +1,35 @@
 import { useEffect, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
-import { Card } from '@/components/ui/card'
+import { BottomSheet } from '@/components/ui/bottom-sheet'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import {
   buyTicket,
+  formatPrice,
+  getTicketProducts,
   getTickets,
   payTicket,
   validateTicket,
+  type TicketProduct,
   type Ticket,
   type ValidationResult,
 } from '@/lib/api'
+import { useApp } from '@/store/app'
 
-const CITY = 'zhytomyr'
-const TARIFFS = [
-  { id: 'single', label: 'Single ride', price: 15 },
-  { id: 'day', label: 'Day pass', price: 60 },
-]
 const hhmm = (iso: string) =>
   new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
+type Tab = 'store' | 'mine'
+
 export default function TicketsPage() {
+  const { cityId, lang } = useApp()
+  const [products, setProducts] = useState<TicketProduct[]>([])
   const [tickets, setTickets] = useState<Ticket[]>([])
+  const [tab, setTab] = useState<Tab>('store')
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<ValidationResult | null>(null)
+  const [pass, setPass] = useState<Ticket | null>(null)
 
   const reload = () =>
     getTickets()
@@ -33,81 +40,179 @@ export default function TicketsPage() {
     reload()
   }, [])
 
-  const buy = async (tariff: string) => {
+  useEffect(() => {
+    setProducts([])
+    getTicketProducts(cityId)
+      .then(setProducts)
+      .catch(() => {})
+  }, [cityId])
+
+  const buy = async (productId: string) => {
     setBusy(true)
     try {
-      const ticket = await buyTicket(CITY, tariff)
+      const ticket = await buyTicket(cityId, productId)
       await payTicket(ticket.id)
       await reload()
+      setTab('mine')
     } finally {
       setBusy(false)
     }
   }
 
-  const active = tickets.find((t) => t.status === 'active' && t.pass)
+  const active = tickets.find((ticket) => ticket.status === 'active' && ticket.pass)
 
   return (
-    <div className="h-full overflow-auto">
-      <div className="mx-auto max-w-md space-y-4 p-4">
-        <h1 className="text-xl font-semibold">Tickets</h1>
+    <div className="h-full overflow-auto bg-muted/40">
+      <div className="bg-brand p-4 text-brand-foreground">
+        <div className="mx-auto max-w-md space-y-3">
+          <h1 className="text-xl font-semibold">{lang === 'UA' ? 'Квитки' : 'Tickets'}</h1>
+          <SegmentedControl
+            items={[
+              { id: 'store', label: lang === 'UA' ? 'Магазин' : 'Store' },
+              { id: 'mine', label: lang === 'UA' ? 'Ваші квитки' : 'Your tickets' },
+            ]}
+            value={tab}
+            onChange={setTab}
+          />
+        </div>
+      </div>
 
-        {active && active.pass && (
-          <Card className="flex flex-col items-center gap-3 p-5">
-            <div className="rounded-lg bg-white p-3">
-              <QRCodeSVG value={active.pass.qrPayload} size={168} />
+      <div className="mx-auto max-w-md space-y-4 p-4">
+        {tab === 'store' && (
+          <section className="space-y-3">
+            <div className="text-sm font-semibold text-muted-foreground">
+              {lang === 'UA' ? 'Доступні квитки' : 'Available tickets'}
+            </div>
+            <div className="flex gap-3 overflow-x-auto pb-2">
+              {products.map((product) => (
+                <Card key={product.id} className="min-w-40 overflow-hidden">
+                  <div className="bg-ticket p-4 text-ticket-foreground">
+                    <div className="text-xs uppercase tracking-wide text-orange-200">
+                      {product.concession ? 'concession' : product.kind.replace(/_/g, ' ')}
+                    </div>
+                    <div className="mt-4 text-4xl font-semibold">{product.quantity}</div>
+                    <div className="text-xs">{lang === 'UA' ? 'поїздка' : 'ride'}</div>
+                  </div>
+                  <div className="space-y-3 p-3">
+                    <div>
+                      <div className="text-sm font-medium">
+                        {lang === 'UA' ? product.name : product.nameEn}
+                      </div>
+                      <div className="mt-1 text-xs text-muted-foreground">
+                        {lang === 'UA' ? product.description : product.descriptionEn}
+                      </div>
+                    </div>
+                    <div className="text-xl font-semibold">
+                      {formatPrice(product.price, product.currency)}
+                    </div>
+                    <Button
+                      size="sm"
+                      className="w-full"
+                      disabled={busy}
+                      onClick={() => buy(product.id)}
+                    >
+                      {lang === 'UA' ? 'Купити' : 'Buy'}
+                    </Button>
+                  </div>
+                </Card>
+              ))}
+            </div>
+            {products.length === 0 && (
+              <Card className="p-4 text-sm text-muted-foreground">
+                {lang === 'UA' ? 'Завантажуємо квитки...' : 'Loading tickets...'}
+              </Card>
+            )}
+          </section>
+        )}
+
+        {tab === 'mine' && (
+          <section className="space-y-3">
+            {active && (
+              <Card className="p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-sm text-muted-foreground">
+                      {lang === 'UA' ? 'Активний квиток' : 'Active ticket'}
+                    </div>
+                    <div className="text-lg font-semibold">{active.tariff}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {active.pass &&
+                        `${lang === 'UA' ? 'діє до' : 'valid until'} ${hhmm(active.pass.validTo)}`}
+                    </div>
+                  </div>
+                  <Button onClick={() => setPass(active)}>
+                    {lang === 'UA' ? 'Показати QR' : 'Show QR'}
+                  </Button>
+                </div>
+              </Card>
+            )}
+
+            {tickets.map((ticket) => (
+              <Card key={ticket.id} className="p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs text-muted-foreground">
+                      {new Date(ticket.purchasedAt).toLocaleDateString()}
+                    </div>
+                    <div className="font-semibold">{ticket.tariff}</div>
+                    <div className="text-sm text-muted-foreground">
+                      {formatPrice(ticket.price, ticket.currency)}
+                    </div>
+                  </div>
+                  <div className="space-y-2 text-right">
+                    <div className="text-xs text-muted-foreground">{ticket.status}</div>
+                    <Button size="sm" variant="outline" onClick={() => buy(ticket.tariff)}>
+                      {lang === 'UA' ? 'Купити ще' : 'Buy again'}
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ))}
+
+            {tickets.length === 0 && (
+              <Card className="p-4 text-sm text-muted-foreground">
+                {lang === 'UA' ? 'Квитків ще немає.' : 'No tickets yet.'}
+              </Card>
+            )}
+          </section>
+        )}
+      </div>
+
+      <BottomSheet
+        open={!!pass}
+        title={lang === 'UA' ? 'QR-квиток' : 'QR pass'}
+        onClose={() => setPass(null)}
+      >
+        {pass?.pass && (
+          <div className="flex flex-col items-center gap-4 pb-4">
+            <div className="rounded-xl bg-white p-4">
+              <QRCodeSVG value={pass.pass.qrPayload} size={220} />
             </div>
             <div className="text-center">
-              <div className="font-medium capitalize">{active.tariff} pass</div>
+              <div className="font-semibold">{pass.tariff}</div>
               <div className="text-xs text-muted-foreground">
-                valid until {hhmm(active.pass.validTo)}
+                {lang === 'UA' ? 'діє до' : 'valid until'} {hhmm(pass.pass.validTo)}
               </div>
             </div>
             <Button
               variant="outline"
               className="w-full"
-              onClick={async () => setResult(await validateTicket(active.pass!.qrPayload))}
+              onClick={async () => setResult(await validateTicket(pass.pass!.qrPayload))}
             >
-              Validate at gate
+              {lang === 'UA' ? 'Показати інспектору' : 'Show to inspector'}
             </Button>
             {result && (
               <div className={result.valid ? 'text-sm text-primary' : 'text-sm text-destructive'}>
-                {result.valid ? 'Valid pass' : `Rejected: ${result.reason}`}
+                {result.valid
+                  ? lang === 'UA'
+                    ? 'Квиток дійсний'
+                    : 'Valid pass'
+                  : `Rejected: ${result.reason}`}
               </div>
             )}
-          </Card>
-        )}
-
-        <div>
-          <div className="mb-2 text-sm font-medium text-muted-foreground">Buy a ticket</div>
-          <div className="grid grid-cols-2 gap-2">
-            {TARIFFS.map((t) => (
-              <Card key={t.id} className="flex flex-col gap-2 p-4">
-                <div className="font-medium">{t.label}</div>
-                <div className="text-2xl font-semibold">
-                  {t.price} <span className="text-sm font-normal text-muted-foreground">UAH</span>
-                </div>
-                <Button size="sm" disabled={busy} onClick={() => buy(t.id)}>
-                  Buy
-                </Button>
-              </Card>
-            ))}
-          </div>
-        </div>
-
-        {tickets.length > 0 && (
-          <div>
-            <div className="mb-2 text-sm font-medium text-muted-foreground">My tickets</div>
-            <div className="space-y-2">
-              {tickets.map((t) => (
-                <Card key={t.id} className="flex items-center justify-between p-3 text-sm">
-                  <span className="capitalize">{t.tariff}</span>
-                  <span className="text-muted-foreground">{t.status}</span>
-                </Card>
-              ))}
-            </div>
           </div>
         )}
-      </div>
+      </BottomSheet>
     </div>
   )
 }

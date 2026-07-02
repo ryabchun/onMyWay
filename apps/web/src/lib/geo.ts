@@ -1,19 +1,22 @@
 import type { Place } from '@/lib/api'
 
-// Zhytomyr viewbox: lon,lat,lon,lat
-const VIEWBOX = '28.50,50.32,28.80,50.18'
-
 interface NominatimItem {
   display_name: string
   lat: string
   lon: string
 }
 
-export async function geocode(query: string): Promise<Place[]> {
+function viewbox(bbox?: number[]) {
+  if (!bbox || bbox.length < 4) return '28.50,50.32,28.80,50.18'
+  const [minLng, minLat, maxLng, maxLat] = bbox
+  return `${minLng},${maxLat},${maxLng},${minLat}`
+}
+
+export async function geocode(query: string, bbox?: number[]): Promise<Place[]> {
   if (query.trim().length < 3) return []
   const url =
     'https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=uk' +
-    `&bounded=1&viewbox=${VIEWBOX}&q=${encodeURIComponent(query)}`
+    `&bounded=1&viewbox=${viewbox(bbox)}&q=${encodeURIComponent(query)}`
   try {
     const res = await fetch(url)
     if (!res.ok) return []

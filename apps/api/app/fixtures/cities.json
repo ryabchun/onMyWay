@@ -5,7 +5,43 @@
     "bbox": [28.55, 50.2, 28.75, 50.31],
     "hasLive": true,
     "hasRouting": true,
-    "adapter": "dozor"
+    "adapter": "dozor",
+    "currency": "UAH",
+    "transportModes": [
+      {
+        "id": "tram",
+        "label": "Трамваї",
+        "labelEn": "Trams",
+        "icon": "tram",
+        "order": 1,
+        "defaultEnabled": true
+      },
+      {
+        "id": "trolleybus",
+        "label": "Тролейбуси",
+        "labelEn": "Trolleybuses",
+        "icon": "trolleybus",
+        "order": 2,
+        "defaultEnabled": true
+      },
+      {
+        "id": "bus",
+        "label": "Автобуси",
+        "labelEn": "Buses",
+        "icon": "bus",
+        "order": 3,
+        "defaultEnabled": true
+      }
+    ],
+    "plannerOptions": {
+      "modes": ["convenient", "optimal", "fast"],
+      "defaultMode": "optimal",
+      "supportsAvoidChanges": true,
+      "supportsLowFloor": true,
+      "supportsPreferredLines": true,
+      "supportsArriveBy": true
+    },
+    "polling": { "mapSeconds": 10, "tripSeconds": 10, "departuresSeconds": 15 }
   },
   {
     "id": "lviv",
@@ -13,7 +49,43 @@
     "bbox": [23.9, 49.78, 24.12, 49.89],
     "hasLive": true,
     "hasRouting": true,
-    "adapter": "ua-gis"
+    "adapter": "ua-gis",
+    "currency": "UAH",
+    "transportModes": [
+      {
+        "id": "tram",
+        "label": "Трамваї",
+        "labelEn": "Trams",
+        "icon": "tram",
+        "order": 1,
+        "defaultEnabled": true
+      },
+      {
+        "id": "trolleybus",
+        "label": "Тролейбуси",
+        "labelEn": "Trolleybuses",
+        "icon": "trolleybus",
+        "order": 2,
+        "defaultEnabled": true
+      },
+      {
+        "id": "bus",
+        "label": "Автобуси",
+        "labelEn": "Buses",
+        "icon": "bus",
+        "order": 3,
+        "defaultEnabled": true
+      }
+    ],
+    "plannerOptions": {
+      "modes": ["convenient", "optimal", "fast"],
+      "defaultMode": "optimal",
+      "supportsAvoidChanges": true,
+      "supportsLowFloor": true,
+      "supportsPreferredLines": true,
+      "supportsArriveBy": true
+    },
+    "polling": { "mapSeconds": 10, "tripSeconds": 10, "departuresSeconds": 15 }
   },
   {
     "id": "kyiv",
@@ -21,6 +93,58 @@
     "bbox": [30.3, 50.3, 30.8, 50.6],
     "hasLive": false,
     "hasRouting": false,
-    "adapter": "kyiv"
+    "adapter": "kyiv",
+    "currency": "UAH",
+    "transportModes": [
+      {
+        "id": "metro",
+        "label": "Метро",
+        "labelEn": "Metro",
+        "icon": "metro",
+        "order": 1,
+        "defaultEnabled": true
+      },
+      {
+        "id": "tram",
+        "label": "Трамваї",
+        "labelEn": "Trams",
+        "icon": "tram",
+        "order": 2,
+        "defaultEnabled": true
+      },
+      {
+        "id": "trolleybus",
+        "label": "Тролейбуси",
+        "labelEn": "Trolleybuses",
+        "icon": "trolleybus",
+        "order": 3,
+        "defaultEnabled": true
+      },
+      {
+        "id": "bus",
+        "label": "Автобуси",
+        "labelEn": "Buses",
+        "icon": "bus",
+        "order": 4,
+        "defaultEnabled": true
+      },
+      {
+        "id": "urban_rail",
+        "label": "Міська електричка",
+        "labelEn": "Urban rail",
+        "icon": "train",
+        "order": 5,
+        "defaultEnabled": true
+      }
+    ],
+    "plannerOptions": {
+      "modes": ["convenient", "optimal", "fast"],
+      "defaultMode": "optimal",
+      "supportsAvoidChanges": true,
+      "supportsLowFloor": false,
+      "supportsPreferredLines": false,
+      "supportsArriveBy": true
+    },
+    "polling": { "mapSeconds": 15, "tripSeconds": 15, "departuresSeconds": 20 }
   }
 ]

@@ -7,6 +7,47 @@ export interface City {
   hasLive: boolean
   hasRouting: boolean
   adapter: string
+  currency: string
+  transportModes: TransportMode[]
+  plannerOptions: PlannerOptions | null
+  polling: PollingConfig | null
+}
+
+export interface TransportMode {
+  id: string
+  label: string
+  labelEn: string
+  icon: string
+  order: number
+  defaultEnabled: boolean
+}
+
+export interface PlannerOptions {
+  modes: RouteMode[]
+  defaultMode: RouteMode
+  supportsAvoidChanges: boolean
+  supportsLowFloor: boolean
+  supportsPreferredLines: boolean
+  supportsArriveBy: boolean
+}
+
+export interface PollingConfig {
+  mapSeconds: number
+  tripSeconds: number
+  departuresSeconds: number
+}
+
+export interface MapConfig {
+  style: string
+  tileUrl: string
+  tileSize: number
+  attribution: string
+}
+
+export interface ClientConfig {
+  defaultLanguage: 'UA' | 'EN'
+  supportedLanguages: Array<'UA' | 'EN'>
+  map: MapConfig
 }
 
 export interface Route {
@@ -15,6 +56,11 @@ export interface Route {
   longName: string
   type: string
   color: string
+}
+
+export interface RouteDetail extends Route {
+  stops: Stop[]
+  shape: LatLng[]
 }
 
 export interface Stop {
@@ -33,6 +79,7 @@ export interface Place {
   name: string
   lat: number
   lng: number
+  kind?: string
 }
 
 export interface VehiclePosition {
@@ -72,11 +119,17 @@ export interface Itinerary {
 }
 
 export type RouteMode = 'fast' | 'optimal' | 'convenient'
-export type TransportType = 'tram' | 'trolleybus' | 'bus' | 'train'
+export type TransportType = string
 
 export interface JourneyOptions {
   mode: RouteMode
   modes: TransportType[]
+  avoidChanges?: boolean
+  lowFloorOnly?: boolean
+  preferredLines?: string[]
+  avoidedLines?: string[]
+  timeMode?: 'leave' | 'arrive'
+  time?: string
 }
 
 export interface Departure {
@@ -96,7 +149,8 @@ export interface Ticket {
   id: string
   cityId: string
   tariff: string
-  priceUah: number
+  price: number
+  currency?: string
   status: string
   purchasedAt: string
   pass: Pass | null
@@ -106,17 +160,67 @@ export interface TicketWithPayment extends Ticket {
   paymentUrl: string
 }
 
+export interface TicketProduct {
+  id: string
+  cityId: string
+  name: string
+  nameEn: string
+  description: string
+  descriptionEn: string
+  price: number
+  currency: string
+  kind: string
+  quantity: number
+  validityMinutes: number | null
+  activationMode: string
+  concession: boolean
+}
+
+export interface UserPreferences {
+  language: 'UA' | 'EN'
+  cityId: string
+  recentPlaces: Place[]
+  favoriteStopIds: string[]
+  favoriteRouteIds: string[]
+  planner: Partial<JourneyOptions>
+  appearance: { darkMode?: boolean }
+}
+
+export interface UserProfile {
+  email: string
+  displayName: string
+}
+
 export interface ValidationResult {
   valid: boolean
   reason: string
   ticketId: string | null
 }
 
+// price comes from the API in minor units (kopiykas/cents); 1400 -> "14.00"
+export const formatPrice = (price: number, currency = 'UAH') =>
+  `${(price / 100).toFixed(2)} ${currency}`
+
 export const getCities = () => api<City[]>('/cities')
+
+export const getClientConfig = () => api<ClientConfig>('/config/client')
+
+export const getPreferences = () => api<UserPreferences>('/me/preferences')
+
+export const updatePreferences = (prefs: UserPreferences) =>
+  api<UserPreferences>('/me/preferences', { method: 'PUT', body: JSON.stringify(prefs) })
+
+export const getProfile = () => api<UserProfile>('/me/profile')
 
 export const getRoutes = (cityId: string) => api<Route[]>(`/cities/${cityId}/routes`)
 
+export const getRouteDetail = (cityId: string, routeId: string) =>
+  api<RouteDetail>(`/cities/${cityId}/routes/${routeId}`)
+
 export const getStops = (cityId: string) => api<Stop[]>(`/cities/${cityId}/stops`)
+
+export const searchPlaces = (cityId: string, q: string) =>
+  api<Place[]>(`/cities/${cityId}/places/search?q=${encodeURIComponent(q)}`)
 
 export const getVehicles = (cityId: string, routes: string[] = []) => {
   const q = routes.length ? `?routes=${routes.join(',')}` : ''
@@ -132,6 +236,9 @@ export const planJourney = (cityId: string, from: LatLng, to: LatLng, options: J
 export const getDepartures = (stopId: string) => api<Departure[]>(`/stops/${stopId}/departures`)
 
 export const getTickets = () => api<Ticket[]>('/tickets')
+
+export const getTicketProducts = (cityId: string) =>
+  api<TicketProduct[]>(`/cities/${cityId}/ticket-products`)
 
 export const buyTicket = (cityId: string, tariff: string) =>
   api<TicketWithPayment>('/tickets', {

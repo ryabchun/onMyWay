@@ -1,21 +1,26 @@
 import { useEffect, useRef } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import type { LatLng, VehiclePosition } from '@/lib/api'
+import { useApp } from '@/store/app'
+import type { LatLng, Stop, VehiclePosition } from '@/lib/api'
 
-const ZHYTOMYR: [number, number] = [28.658, 50.255]
-
-const OSM_STYLE: maplibregl.StyleSpecification = {
-  version: 8,
-  sources: {
-    osm: {
-      type: 'raster',
-      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-      tileSize: 256,
-      attribution: '© OpenStreetMap',
+function rasterStyle(
+  tileUrl: string,
+  tileSize: number,
+  attribution: string,
+): maplibregl.StyleSpecification {
+  return {
+    version: 8,
+    sources: {
+      map: {
+        type: 'raster',
+        tiles: [tileUrl],
+        tileSize,
+        attribution,
+      },
     },
-  },
-  layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
+    layers: [{ id: 'map', type: 'raster', source: 'map' }],
+  }
 }
 
 function vehiclesGeoJSON(vehicles: VehiclePosition[]) {
@@ -44,25 +49,45 @@ function lineGeoJSON(line: LatLng[]) {
   }
 }
 
+function stopsGeoJSON(stops: Stop[]) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: stops.map((s) => ({
+      type: 'Feature' as const,
+      geometry: { type: 'Point' as const, coordinates: [s.lng, s.lat] },
+      properties: { id: s.id, name: s.name },
+    })),
+  }
+}
+
 export function MapView({
   vehicles,
   route = [],
+  stops = [],
+  center,
+  onVehicle,
+  onStop,
 }: {
   vehicles: VehiclePosition[]
   route?: LatLng[]
+  stops?: Stop[]
+  center: [number, number]
+  onVehicle?: (vehicle: VehiclePosition) => void
+  onStop?: (stop: Stop) => void
 }) {
+  const { config } = useApp()
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
   const ready = useRef(false)
-  const latest = useRef({ vehicles, route })
-  latest.current = { vehicles, route }
+  const latest = useRef({ vehicles, route, stops, onVehicle, onStop })
+  latest.current = { vehicles, route, stops, onVehicle, onStop }
 
   useEffect(() => {
     if (!container.current || map.current) return
     const m = new maplibregl.Map({
       container: container.current,
-      style: OSM_STYLE,
-      center: ZHYTOMYR,
+      style: rasterStyle(config.map.tileUrl, config.map.tileSize, config.map.attribution),
+      center,
       zoom: 12,
     })
     m.on('load', () => {
@@ -71,18 +96,30 @@ export function MapView({
         id: 'route',
         type: 'line',
         source: 'route',
-        paint: { 'line-color': '#1e88e5', 'line-width': 4 },
+        paint: { 'line-color': '#D9348A', 'line-width': 4 },
       })
       m.addSource('vehicles', { type: 'geojson', data: vehiclesGeoJSON(latest.current.vehicles) })
+      m.addSource('stops', { type: 'geojson', data: stopsGeoJSON(latest.current.stops) })
       m.addLayer({
         id: 'vehicles',
         type: 'circle',
         source: 'vehicles',
         paint: {
           'circle-radius': 5,
-          'circle-color': '#e53935',
+          'circle-color': '#FF7429',
           'circle-stroke-width': 1,
           'circle-stroke-color': '#ffffff',
+        },
+      })
+      m.addLayer({
+        id: 'stops',
+        type: 'circle',
+        source: 'stops',
+        paint: {
+          'circle-radius': 3,
+          'circle-color': '#ffffff',
+          'circle-stroke-width': 1.5,
+          'circle-stroke-color': '#1B1238',
         },
       })
       ready.current = true
@@ -94,6 +131,8 @@ export function MapView({
       if (!f) return
       const p = f.properties as { route: string; gov: string; speed: number }
       const [lng, lat] = (f.geometry as GeoJSON.Point).coordinates
+      const match = latest.current.vehicles.find((v) => v.govNumber === p.gov)
+      if (match) latest.current.onVehicle?.(match)
       popup
         .setLngLat([lng, lat])
         .setHTML(
@@ -101,8 +140,17 @@ export function MapView({
         )
         .addTo(m)
     })
+    m.on('click', 'stops', (e) => {
+      const f = e.features?.[0]
+      if (!f) return
+      const p = f.properties as { id: string; name: string }
+      const [lng, lat] = (f.geometry as GeoJSON.Point).coordinates
+      latest.current.onStop?.({ id: p.id, name: p.name, lat, lng })
+    })
     m.on('mouseenter', 'vehicles', () => (m.getCanvas().style.cursor = 'pointer'))
     m.on('mouseleave', 'vehicles', () => (m.getCanvas().style.cursor = ''))
+    m.on('mouseenter', 'stops', () => (m.getCanvas().style.cursor = 'pointer'))
+    m.on('mouseleave', 'stops', () => (m.getCanvas().style.cursor = ''))
 
     map.current = m
     return () => {
@@ -110,13 +158,19 @@ export function MapView({
       map.current = null
       ready.current = false
     }
-  }, [])
+  }, [center, config.map.attribution, config.map.tileSize, config.map.tileUrl])
 
   useEffect(() => {
     if (!map.current || !ready.current) return
     const src = map.current.getSource('vehicles') as maplibregl.GeoJSONSource | undefined
     src?.setData(vehiclesGeoJSON(vehicles))
   }, [vehicles])
+
+  useEffect(() => {
+    if (!map.current || !ready.current) return
+    const src = map.current.getSource('stops') as maplibregl.GeoJSONSource | undefined
+    src?.setData(stopsGeoJSON(stops))
+  }, [stops])
 
   useEffect(() => {
     const m = map.current

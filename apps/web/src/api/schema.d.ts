@@ -179,6 +179,138 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/config/client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Client runtime configuration */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClientConfig"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current user preferences */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UserPreferences"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current user profile */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UserProfile"];
+                    };
+                };
+            };
+        };
+        /** Update current user preferences */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UserPreferences"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UserPreferences"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cities/{cityId}/routes": {
         parameters: {
             query?: never;
@@ -292,6 +424,46 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["Stop"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cities/{cityId}/places/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search city-scoped stops, cities, and address-like places */
+        get: {
+            parameters: {
+                query: {
+                    q: string;
+                };
+                header?: never;
+                path: {
+                    cityId: components["parameters"]["CityId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Place"][];
                     };
                 };
             };
@@ -439,7 +611,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** My tickets (wallet) */
+        /** My tickets */
         get: {
             parameters: {
                 query?: never;
@@ -490,6 +662,44 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cities/{cityId}/ticket-products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** City-specific ticket products for the ticket store */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    cityId: components["parameters"]["CityId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketProduct"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -745,6 +955,77 @@ export interface components {
             hasRouting?: boolean;
             /** @example dozor */
             adapter?: string;
+            /** @example UAH */
+            currency?: string;
+            transportModes?: components["schemas"]["TransportMode"][];
+            plannerOptions?: components["schemas"]["PlannerOptions"];
+            polling?: components["schemas"]["PollingConfig"];
+        };
+        TransportMode: {
+            /** @example trolleybus */
+            id?: string;
+            /** @example Тролейбуси */
+            label?: string;
+            /** @example Trolleybuses */
+            labelEn?: string;
+            /** @example trolleybus */
+            icon?: string;
+            order?: number;
+            defaultEnabled?: boolean;
+        };
+        PlannerOptions: {
+            modes?: string[];
+            /** @example optimal */
+            defaultMode?: string;
+            supportsAvoidChanges?: boolean;
+            supportsLowFloor?: boolean;
+            supportsPreferredLines?: boolean;
+            supportsArriveBy?: boolean;
+        };
+        PollingConfig: {
+            /** @example 10 */
+            mapSeconds?: number;
+            /** @example 10 */
+            tripSeconds?: number;
+            /** @example 15 */
+            departuresSeconds?: number;
+        };
+        MapConfig: {
+            /** @example raster */
+            style?: string;
+            /** @example https://tile.openstreetmap.org/{z}/{x}/{y}.png */
+            tileUrl?: string;
+            /** @example 256 */
+            tileSize?: number;
+            /** @example OpenStreetMap */
+            attribution?: string;
+        };
+        ClientConfig: {
+            /** @example UA */
+            defaultLanguage?: string;
+            supportedLanguages?: string[];
+            map?: components["schemas"]["MapConfig"];
+        };
+        UserPreferences: {
+            /** @example UA */
+            language?: string;
+            /** @example zhytomyr */
+            cityId?: string;
+            recentPlaces?: components["schemas"]["Place"][];
+            favoriteStopIds?: string[];
+            favoriteRouteIds?: string[];
+            planner?: {
+                [key: string]: unknown;
+            };
+            appearance?: {
+                [key: string]: unknown;
+            };
+        };
+        UserProfile: {
+            /** @example demo@onmyway.ua */
+            email?: string;
+            /** @example Demo user */
+            displayName?: string;
         };
         Route: {
             id?: string;
@@ -770,6 +1051,13 @@ export interface components {
             name?: string;
             lat?: number;
             lng?: number;
+        };
+        Place: {
+            name?: string;
+            lat?: number;
+            lng?: number;
+            /** @example stop */
+            kind?: string;
         };
         LatLng: {
             lat?: number;
@@ -846,7 +1134,10 @@ export interface components {
             id?: string;
             cityId?: string;
             tariff?: string;
-            priceUah?: number;
+            /** @description amount in minor units (kopiykas/cents), e.g. 1400 = 14.00 */
+            price?: number;
+            /** @example UAH */
+            currency?: string;
             /** @enum {string} */
             status?: "awaiting_payment" | "active" | "used" | "expired" | "cancelled";
             /** Format: date-time */
@@ -864,6 +1155,30 @@ export interface components {
         TicketWithPayment: components["schemas"]["Ticket"] & {
             /** @description Monobank sandbox payment link */
             paymentUrl?: string;
+        };
+        TicketProduct: {
+            /** @example ztm-bank-single */
+            id?: string;
+            /** @example zhytomyr */
+            cityId?: string;
+            /** @example Разова поїздка */
+            name?: string;
+            /** @example Single ride */
+            nameEn?: string;
+            description?: string;
+            descriptionEn?: string;
+            /** @description amount in minor units (kopiykas/cents), e.g. 1400 = 14.00 */
+            price?: number;
+            /** @example UAH */
+            currency?: string;
+            /** @example single_ride */
+            kind?: string;
+            /** @example 1 */
+            quantity?: number;
+            validityMinutes?: number | null;
+            /** @example on_validation */
+            activationMode?: string;
+            concession?: boolean;
         };
         ValidationResult: {
             valid?: boolean;
