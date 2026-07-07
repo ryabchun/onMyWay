@@ -49,6 +49,7 @@ interface AppState {
   setLang: (lang: Lang) => void
   setDarkMode: (enabled: boolean) => void
   addRecent: (place: Place) => void
+  clearRecents: () => void
   setPrefs: (prefs: PlannerPrefs) => void
   t: (key: keyof typeof COPY.UA) => string
 }
@@ -134,6 +135,8 @@ const COPY = {
     findRoute: 'Знайти маршрут',
     finding: 'Шукаємо...',
     history: 'Історія',
+    clearHistory: 'Очистити',
+    noHistory: 'Історія порожня.',
     city: 'Місто',
     language: 'Мова',
     live: 'live',
@@ -154,6 +157,8 @@ const COPY = {
     findRoute: 'Find route',
     finding: 'Finding...',
     history: 'History',
+    clearHistory: 'Clear',
+    noHistory: 'No history yet.',
     city: 'City',
     language: 'Language',
     live: 'live',
@@ -181,6 +186,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [recents, setRecents] = useState<Place[]>([])
   const [prefs, setPrefs] = useState<PlannerPrefs>(DEFAULT_PREFS)
   const [darkMode, setDarkModeState] = useState(false)
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode)
+  }, [darkMode])
 
   useEffect(() => {
     getClientConfig()
@@ -273,6 +282,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           persist({ recentPlaces: next })
           return next
         }),
+      clearRecents: () => {
+        setRecents([])
+        persist({ recentPlaces: [] })
+      },
       setPrefs: (nextPrefs) => {
         setPrefs(nextPrefs)
         persist({ planner: nextPrefs })

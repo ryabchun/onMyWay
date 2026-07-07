@@ -9,25 +9,22 @@ flowchart TB
         PWA["React PWA + TS, MapLibre GL"]
     end
     subgraph backend[Backend - Docker Compose]
-        API["FastAPI: REST + auth + orchestration"]
-        OTP["OpenTripPlanner: routing (Lviv)"]
-        DB[("PostgreSQL: users / tickets / snapshots")]
+        API["FastAPI: REST + MVP simulation"]
+        FIX["Fixtures + generated demo data"]
+        DB[("Future DB: users / tickets / snapshots")]
     end
     subgraph external[External]
-        SRC["Transport sources: DozoR, ua-gis, Kyiv, Sumy"]
-        MONO["Monobank sandbox"]
-        UZ["booking.uz.gov.ua"]
+        MONO["Monobank sandbox / stub"]
+        UZ["booking.uz.gov.ua deeplink"]
         TILES["Map tiles (OSM / MapTiler)"]
     end
     user --> PWA
     PWA -->|REST JSON| API
     PWA -->|vector tiles| TILES
     PWA -->|deeplink| UZ
-    API -->|plan| OTP
-    API --> DB
-    API -->|poll / pull| SRC
+    API -->|read / simulate| FIX
     API -->|invoice| MONO
-    API -->|schedule read| UZ
+    API -. future .-> DB
 ```
 
 ## Backend components
@@ -36,44 +33,38 @@ flowchart TB
 flowchart LR
     subgraph api[FastAPI]
         R["Routers"]
-        JS["Journey service"]
-        LS["Live service"]
+        JS["Journey fixtures"]
+        LS["Simulated live feed"]
         TS["Ticket service"]
-        AUTH["Auth (JWT)"]
-        REG["Adapter registry"]
-        CACHE["Cache + snapshot"]
-        POLL["Async poller"]
+        AUTH["Demo profile + preferences"]
+        FIX["Fixture loader"]
     end
     R --> JS
     R --> LS
     R --> TS
     R --> AUTH
-    JS --> ROUTE["in-house Dijkstra / OTP"]
-    LS --> REG
-    POLL --> REG
-    REG --> CACHE
-    TS --> MONO["Monobank"]
-    TS --> DB[("DB")]
-    AUTH --> DB
+    JS --> FIX
+    LS --> FIX
+    TS --> FIX
+    TS --> MONO["Monobank sandbox / stub"]
 ```
 
-## City adapters
+## MVP transport data
 
 ```mermaid
 flowchart LR
-    subgraph adapters[City adapters to GTFS / GTFS-RT]
-        A1["DozoR (Zhytomyr)"]
-        A2["ua-gis (Lviv)"]
-        A3["Kyiv ArcGIS"]
-        A4["Sumy protobuf"]
+    subgraph fixtures[Local MVP data]
+        C["cities.json"]
+        R["zhytomyr_routes.json"]
+        S["zhytomyr_stops.json"]
+        V["zhytomyr_vehicles.json"]
+        D["departures.json"]
+        J["sample_journey.json"]
     end
-    CORE["Core: normalizer + cache + health"]
-    A1 --> CORE
-    A2 --> CORE
-    A3 --> CORE
-    A4 --> CORE
-    CORE --> ROUTE["Routing"]
-    CORE --> API["API"]
+    SIM["Simulation boundary: same API contract, no external transport calls"]
+    fixtures --> SIM
+    SIM --> API["FastAPI"]
+    API --> WEB["React PWA"]
 ```
 
 ## UX navigation

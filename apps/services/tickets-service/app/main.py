@@ -1,22 +1,26 @@
+import hashlib
+import hmac
+import os
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, HTTPException
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
-from ..models import (
-    AuthToken,
-    Credentials,
-    Pass,
-    Ticket,
-    TicketProduct,
-    TicketWithPayment,
-    ValidationResult,
+from . import db
+from .models import Pass, Ticket, TicketProduct, TicketWithPayment, ValidationResult
+
+PASS_SECRET = os.environ.get("PASS_SIGNING_SECRET", "dev-pass-secret-change-me")
+
+app = FastAPI(title="onMyWay tickets-service", version="0.1.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-router = APIRouter()
-
-# in-memory store for demo tickets
-_tickets: dict[str, dict] = {}
 TICKET_PRODUCTS = {
     "zhytomyr": [
         {
@@ -117,27 +121,27 @@ def _now():
     return datetime.now(timezone.utc)
 
 
-@router.post("/auth/register", response_model=AuthToken, status_code=201, tags=["auth"])
-def register(_: Credentials):
-    return {"accessToken": "demo-token", "tokenType": "bearer"}
+def _sign(payload: str) -> str:
+    return hmac.new(PASS_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()[:32]
 
 
-@router.post("/auth/login", response_model=AuthToken, tags=["auth"])
-def login(_: Credentials):
-    return {"accessToken": "demo-token", "tokenType": "bearer"}
+@app.on_event("startup")
+def _startup():
+    db.init_db()
 
 
-@router.get("/tickets", response_model=list[Ticket], tags=["tickets"])
-def my_tickets():
-    return list(_tickets.values())
-
-
-@router.get("/cities/{city_id}/ticket-products", response_model=list[TicketProduct], tags=["tickets"])
+@app.get("/cities/{city_id}/ticket-products", response_model=list[TicketProduct], tags=["tickets"])
 def ticket_products(city_id: str):
     return TICKET_PRODUCTS.get(city_id, TICKET_PRODUCTS["zhytomyr"])
 
 
-@router.post("/tickets", response_model=TicketWithPayment, status_code=201, tags=["tickets"])
+@app.get("/tickets", response_model=list[Ticket], tags=["tickets"])
+def my_tickets():
+    with db.get_conn() as conn:
+        return db.list_tickets(conn)
+
+
+@app.post("/tickets", response_model=TicketWithPayment, status_code=201, tags=["tickets"])
 def buy_ticket(body: dict):
     tid = str(uuid.uuid4())
     city_id = body.get("cityId", "zhytomyr")
@@ -152,41 +156,59 @@ def buy_ticket(body: dict):
         "purchasedAt": _now().isoformat(),
         "pass": None,
     }
-    _tickets[tid] = ticket
+    with db.get_conn() as conn:
+        db.save_ticket(conn, ticket)
     return {**ticket, "paymentUrl": f"https://pay.monobank.ua/sandbox/{tid}"}
 
 
-@router.get("/tickets/{ticket_id}", response_model=Ticket, tags=["tickets"])
+@app.get("/tickets/{ticket_id}", response_model=Ticket, tags=["tickets"])
 def get_ticket(ticket_id: str):
-    ticket = _tickets.get(ticket_id)
+    with db.get_conn() as conn:
+        ticket = db.get_ticket(conn, ticket_id)
     if ticket is None:
         raise HTTPException(status_code=404, detail="not found")
     return ticket
 
 
-@router.post("/payments/monobank/webhook", tags=["tickets"])
+@app.post("/payments/monobank/webhook", tags=["tickets"])
 def monobank_webhook(body: dict):
-    ticket = next((t for t in _tickets.values() if t["id"] == body.get("invoiceId")), None)
-    if ticket and body.get("status") == "success":
-        start = _now()
-        product = _product(ticket["cityId"], ticket["tariff"])
-        valid_minutes = product.get("validityMinutes") or 24 * 60
-        ticket["status"] = "active"
-        ticket["pass"] = Pass(
-            qrPayload=f"onmyway:{ticket['id']}",
-            validFrom=start.isoformat(),
-            validTo=(start + timedelta(minutes=valid_minutes)).isoformat(),
-        ).model_dump()
+    """Simulated Monobank sandbox callback (no real payment provider for MVP)."""
+    with db.get_conn() as conn:
+        ticket = db.get_ticket(conn, body.get("invoiceId", ""))
+        if ticket and body.get("status") == "success":
+            start = _now()
+            product = _product(ticket["cityId"], ticket["tariff"])
+            valid_minutes = product.get("validityMinutes") or 24 * 60
+            qr_payload = f"onmyway:{ticket['id']}"
+            ticket["status"] = "active"
+            ticket["pass"] = Pass(
+                qrPayload=qr_payload,
+                signature=_sign(qr_payload),
+                validFrom=start.isoformat(),
+                validTo=(start + timedelta(minutes=valid_minutes)).isoformat(),
+            ).model_dump()
+            db.save_ticket(conn, ticket)
     return {"ok": True}
 
 
-@router.post("/validate", response_model=ValidationResult, tags=["tickets"])
+@app.post("/validate", response_model=ValidationResult, tags=["tickets"])
 def validate(body: dict):
     qr = body.get("qr", "")
     tid = qr.split(":", 1)[1] if ":" in qr else ""
-    ticket = _tickets.get(tid)
+    with db.get_conn() as conn:
+        ticket = db.get_ticket(conn, tid)
     if ticket is None:
         return {"valid": False, "reason": "not_found", "ticketId": None}
     if ticket["status"] != "active":
         return {"valid": False, "reason": "expired", "ticketId": tid}
+    pass_ = ticket.get("pass") or {}
+    if pass_.get("signature") != _sign(pass_.get("qrPayload", "")):
+        return {"valid": False, "reason": "bad_signature", "ticketId": tid}
+    if pass_.get("validTo") and datetime.fromisoformat(pass_["validTo"]) < _now():
+        return {"valid": False, "reason": "expired", "ticketId": tid}
     return {"valid": True, "reason": "ok", "ticketId": tid}
+
+
+@app.get("/health", tags=["system"])
+def health():
+    return {"status": "ok", "service": "tickets-service"}

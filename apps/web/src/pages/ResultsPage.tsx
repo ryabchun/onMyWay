@@ -1,10 +1,14 @@
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronRight, Footprints, TrainFront } from 'lucide-react'
 import { LineBadge } from '@/components/LineBadge'
 import { Card } from '@/components/ui/card'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { useApp } from '@/store/app'
 import { useJourney } from '@/store/journey'
 import type { Itinerary } from '@/lib/api'
+
+type SortBy = 'fast' | 'transfers'
 
 const mins = (s: number) => `${Math.round(s / 60)} min`
 const hhmm = (iso: string) =>
@@ -40,6 +44,25 @@ export default function ResultsPage() {
   const { results, setSelected } = useJourney()
   const { lang } = useApp()
   const navigate = useNavigate()
+  const [sortBy, setSortBy] = useState<SortBy>('fast')
+  const [hideSlow, setHideSlow] = useState(false)
+
+  const fastest = useMemo(
+    () => (results.length ? Math.min(...results.map((it) => it.durationSeconds)) : 0),
+    [results],
+  )
+
+  const visible = useMemo(() => {
+    let list = results
+    if (hideSlow && fastest > 0) {
+      list = list.filter((it) => it.durationSeconds <= fastest * 1.4)
+    }
+    return [...list].sort((a, b) =>
+      sortBy === 'fast'
+        ? a.durationSeconds - b.durationSeconds
+        : a.transfers - b.transfers || a.durationSeconds - b.durationSeconds,
+    )
+  }, [results, sortBy, hideSlow, fastest])
 
   if (results.length === 0) {
     return (
@@ -53,7 +76,31 @@ export default function ResultsPage() {
     <div className="h-full overflow-auto">
       <div className="mx-auto max-w-md space-y-3 p-4">
         <h1 className="text-xl font-semibold">{lang === 'UA' ? 'Варіанти' : 'Options'}</h1>
-        {results.map((it, i) => (
+
+        {results.length > 1 && (
+          <div className="space-y-2">
+            <SegmentedControl
+              items={[
+                { id: 'fast', label: lang === 'UA' ? 'Найшвидше' : 'Fastest' },
+                { id: 'transfers', label: lang === 'UA' ? 'Менше пересадок' : 'Fewer transfers' },
+              ]}
+              value={sortBy}
+              onChange={(id) => setSortBy(id as SortBy)}
+            />
+            <button
+              onClick={() => setHideSlow((v) => !v)}
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                hideSlow
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'bg-background text-muted-foreground'
+              }`}
+            >
+              {lang === 'UA' ? 'Приховати повільні' : 'Hide slow options'}
+            </button>
+          </div>
+        )}
+
+        {visible.map((it, i) => (
           <Card
             key={i}
             onClick={() => {

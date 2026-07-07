@@ -22,6 +22,17 @@ const hhmm = (iso: string) =>
 
 type Tab = 'store' | 'mine'
 
+const kindLabel = (product: TicketProduct, lang: 'UA' | 'EN') => {
+  if (product.concession) return lang === 'UA' ? 'Пільговий' : 'Concession'
+  const labels: Record<string, { ua: string; en: string }> = {
+    single_ride: { ua: 'Разовий', en: 'Single ride' },
+    concession_ride: { ua: 'Пільговий', en: 'Concession' },
+  }
+  const label = labels[product.kind]
+  if (label) return lang === 'UA' ? label.ua : label.en
+  return product.kind.replace(/_/g, ' ')
+}
+
 export default function TicketsPage() {
   const { cityId, lang } = useApp()
   const [products, setProducts] = useState<TicketProduct[]>([])
@@ -85,15 +96,23 @@ export default function TicketsPage() {
             </div>
             <div className="flex gap-3 overflow-x-auto pb-2">
               {products.map((product) => (
-                <Card key={product.id} className="min-w-40 overflow-hidden">
+                <Card key={product.id} className="flex w-48 shrink-0 flex-col overflow-hidden">
                   <div className="bg-ticket p-4 text-ticket-foreground">
-                    <div className="text-xs uppercase tracking-wide text-orange-200">
-                      {product.concession ? 'concession' : product.kind.replace(/_/g, ' ')}
+                    <div className="text-xs font-medium uppercase leading-snug tracking-wide text-orange-200">
+                      {kindLabel(product, lang)}
                     </div>
                     <div className="mt-4 text-4xl font-semibold">{product.quantity}</div>
-                    <div className="text-xs">{lang === 'UA' ? 'поїздка' : 'ride'}</div>
+                    <div className="text-xs">
+                      {lang === 'UA'
+                        ? product.quantity === 1
+                          ? 'поїздка'
+                          : 'поїздок'
+                        : product.quantity === 1
+                          ? 'ride'
+                          : 'rides'}
+                    </div>
                   </div>
-                  <div className="space-y-3 p-3">
+                  <div className="flex flex-1 flex-col p-3">
                     <div>
                       <div className="text-sm font-medium">
                         {lang === 'UA' ? product.name : product.nameEn}
@@ -102,17 +121,19 @@ export default function TicketsPage() {
                         {lang === 'UA' ? product.description : product.descriptionEn}
                       </div>
                     </div>
-                    <div className="text-xl font-semibold">
-                      {formatPrice(product.price, product.currency)}
+                    <div className="mt-auto pt-3">
+                      <div className="mb-3 text-xl font-semibold">
+                        {formatPrice(product.price, product.currency)}
+                      </div>
+                      <Button
+                        size="sm"
+                        className="w-full"
+                        disabled={busy}
+                        onClick={() => buy(product.id)}
+                      >
+                        {lang === 'UA' ? 'Купити' : 'Buy'}
+                      </Button>
                     </div>
-                    <Button
-                      size="sm"
-                      className="w-full"
-                      disabled={busy}
-                      onClick={() => buy(product.id)}
-                    >
-                      {lang === 'UA' ? 'Купити' : 'Buy'}
-                    </Button>
                   </div>
                 </Card>
               ))}

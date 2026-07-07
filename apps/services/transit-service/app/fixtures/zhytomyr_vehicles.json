@@ -1,5 +1,5 @@
 {
-  "freshness": { "stale": false, "ageSeconds": 0, "source": "dozor" },
+  "freshness": { "stale": false, "ageSeconds": 0, "source": "simulated" },
   "vehicles": [
     {
       "vehicleId": "18907",

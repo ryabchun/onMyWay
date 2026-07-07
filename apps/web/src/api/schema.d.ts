@@ -483,7 +483,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Live vehicle positions (Map tab and trip detail) */
+        /**
+         * Simulated vehicle positions (Map tab and trip detail)
+         * @description MVP endpoint returns local fixture/simulation data. The response shape is intended to remain stable when real provider adapters are added later.
+         */
         get: {
             parameters: {
                 query?: {
@@ -524,7 +527,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Live departures board for a stop (Departures tab, ETA) */
+        /**
+         * Simulated departures board for a stop (Departures tab, ETA)
+         * @description MVP endpoint returns fixture-backed departures.
+         */
         get: {
             parameters: {
                 query?: {
@@ -953,7 +959,7 @@ export interface components {
             bbox?: number[];
             hasLive?: boolean;
             hasRouting?: boolean;
-            /** @example dozor */
+            /** @example simulated */
             adapter?: string;
             /** @example UAH */
             currency?: string;
@@ -1085,14 +1091,14 @@ export interface components {
         Freshness: {
             stale?: boolean;
             ageSeconds?: number;
-            /** @example dozor */
+            /** @example simulated */
             source?: string;
         };
         Departure: {
             routeShortName?: string;
             headsign?: string;
             etaSeconds?: number;
-            /** @description true if from a live position */
+            /** @description true if from a simulated/live position */
             realtime?: boolean;
         };
         JourneyRequest: {
@@ -1122,7 +1128,7 @@ export interface components {
             to?: components["schemas"]["Stop"];
             polyline?: components["schemas"]["LatLng"][];
             durationSeconds?: number;
-            /** @description time until the vehicle reaches boarding, if live data exists */
+            /** @description time until the vehicle reaches boarding, if simulated/live data exists */
             etaSeconds?: number | null;
             /** @description set on train legs (intercity) */
             trainNumber?: string | null;

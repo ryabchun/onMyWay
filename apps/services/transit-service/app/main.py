@@ -1,10 +1,12 @@
 import math
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 
-from .. import data
-from ..models import (
+from . import data, router
+from .models import (
     City,
     ClientConfig,
     Departure,
@@ -14,14 +16,28 @@ from ..models import (
     Route,
     RouteDetail,
     Stop,
-    UserProfile,
-    UserPreferences,
     UzTrain,
     VehicleFeed,
 )
+from .simulator import simulator
 
-router = APIRouter()
-_preferences = UserPreferences()
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    router.warm_up()
+    await simulator.start()
+    yield
+    await simulator.stop()
+
+
+app = FastAPI(title="onMyWay transit-service", version="0.1.0", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 def _city(city_id: str) -> dict:
@@ -41,7 +57,7 @@ def _city_center(city: dict) -> Place:
     )
 
 
-@router.get("/config/client", response_model=ClientConfig, tags=["system"])
+@app.get("/config/client", response_model=ClientConfig, tags=["system"])
 def client_config():
     return {
         "defaultLanguage": "UA",
@@ -55,40 +71,23 @@ def client_config():
     }
 
 
-@router.get("/me/preferences", response_model=UserPreferences, tags=["auth"])
-def get_preferences():
-    return _preferences
-
-
-@router.get("/me/profile", response_model=UserProfile, tags=["auth"])
-def get_profile():
-    return UserProfile()
-
-
-@router.put("/me/preferences", response_model=UserPreferences, tags=["auth"])
-def put_preferences(prefs: UserPreferences):
-    global _preferences
-    _preferences = prefs
-    return _preferences
-
-
-@router.get("/cities", response_model=list[City], tags=["cities"])
+@app.get("/cities", response_model=list[City], tags=["cities"])
 def list_cities():
     return data.cities()
 
 
-@router.get("/cities/{city_id}", response_model=City, tags=["cities"])
+@app.get("/cities/{city_id}", response_model=City, tags=["cities"])
 def get_city(city_id: str):
     return _city(city_id)
 
 
-@router.get("/cities/{city_id}/routes", response_model=list[Route], tags=["network"])
+@app.get("/cities/{city_id}/routes", response_model=list[Route], tags=["network"])
 def list_routes(city_id: str):
     _city(city_id)
     return data.routes() if city_id == "zhytomyr" else []
 
 
-@router.get("/cities/{city_id}/routes/{route_id}", response_model=RouteDetail, tags=["network"])
+@app.get("/cities/{city_id}/routes/{route_id}", response_model=RouteDetail, tags=["network"])
 def get_route(city_id: str, route_id: str):
     _city(city_id)
     detail = data.route_details().get(route_id)
@@ -97,13 +96,13 @@ def get_route(city_id: str, route_id: str):
     return detail
 
 
-@router.get("/cities/{city_id}/stops", response_model=list[Stop], tags=["network"])
+@app.get("/cities/{city_id}/stops", response_model=list[Stop], tags=["network"])
 def list_stops(city_id: str, bbox: str | None = None):
     _city(city_id)
     return data.stops() if city_id == "zhytomyr" else []
 
 
-@router.get("/cities/{city_id}/places/search", response_model=list[Place], tags=["network"])
+@app.get("/cities/{city_id}/places/search", response_model=list[Place], tags=["network"])
 def search_places(city_id: str, q: str = Query("")):
     city = _city(city_id)
     query = q.strip().lower()
@@ -115,9 +114,7 @@ def search_places(city_id: str, q: str = Query("")):
             if query in s["name"].lower()
         )
     places.extend(
-        _city_center(c)
-        for c in data.cities()
-        if query and query in c["name"].lower()
+        _city_center(c) for c in data.cities() if query and query in c["name"].lower()
     )
     if not places and query:
         center = _city_center(city)
@@ -127,20 +124,16 @@ def search_places(city_id: str, q: str = Query("")):
     return places[:8]
 
 
-@router.get("/cities/{city_id}/vehicles", response_model=VehicleFeed, tags=["live"])
-def list_vehicles(city_id: str, routes: str | None = None):
+@app.get("/cities/{city_id}/vehicles", response_model=VehicleFeed, tags=["live"])
+async def list_vehicles(city_id: str, routes: str | None = None):
     _city(city_id)
-    feed = data.vehicles()
     if city_id != "zhytomyr":
         return {"freshness": {"stale": True, "ageSeconds": 0, "source": "none"}, "vehicles": []}
-    if routes:
-        wanted = {r.strip() for r in routes.split(",") if r.strip()}
-        vehicles = [v for v in feed["vehicles"] if v["routeShortName"] in wanted]
-        return {"freshness": feed["freshness"], "vehicles": vehicles}
-    return feed
+    wanted = {r.strip() for r in routes.split(",") if r.strip()} if routes else None
+    return await simulator.feed(wanted)
 
 
-@router.get("/stops/{stop_id}/departures", response_model=list[Departure], tags=["live"])
+@app.get("/stops/{stop_id}/departures", response_model=list[Departure], tags=["live"])
 def departures(stop_id: str, limit: int = 10):
     return data.departures()[:limit]
 
@@ -159,30 +152,55 @@ def _km(lat: float, lng: float) -> float:
     return 2 * r * math.asin(math.sqrt(a))
 
 
-@router.post("/journeys", response_model=list[Itinerary], tags=["journeys"])
-def plan(req: dict):
-    # destination in another city surfaces a train leg with a UZ handoff
+@app.post("/journeys", response_model=list[Itinerary], tags=["journeys"])
+def plan_journey(req: dict):
+    city_id = req.get("cityId", "zhytomyr")
+    frm = req.get("from", {})
     to = req.get("to", {})
+
+    # destination in another city surfaces a train leg with a UZ handoff
     if _km(to.get("lat", 0), to.get("lng", 0)) > 30:
         return data.intercity_journey()
+
+    if city_id == "zhytomyr" and "lat" in frm and "lat" in to:
+        depart_at = None
+        if req.get("departAt"):
+            try:
+                depart_at = datetime.fromisoformat(req["departAt"])
+            except ValueError:
+                depart_at = None
+        results = router.plan(frm["lat"], frm["lng"], to["lat"], to["lng"], depart_at)
+        if results:
+            options = req.get("options") or {}
+            mode = options.get("mode", "optimal")
+            if options.get("avoidChanges") or mode == "convenient":
+                results.sort(key=lambda it: (it["transfers"], it["durationSeconds"]))
+            elif mode == "fast":
+                results.sort(key=lambda it: it["durationSeconds"])
+            else:  # optimal: blend duration and transfer count
+                results.sort(key=lambda it: it["durationSeconds"] + it["transfers"] * 300)
+            return results
+
+    # fixture fallback: routing not available for this city, or the graph
+    # couldn't find a path (e.g. points far from any known stop)
     return data.sample_journey()
 
 
-@router.get("/uz/schedule", response_model=list[UzTrain], tags=["uz"])
+@app.get("/uz/schedule", response_model=list[UzTrain], tags=["uz"])
 def uz_schedule(from_: str = Query(alias="from"), to: str = Query(...), date: str = Query(...)):
     return data.uz()
 
 
-@router.get("/health", tags=["system"])
-def health():
-    feed = data.vehicles()
+@app.get("/health", tags=["system"])
+async def health():
+    feed = await simulator.feed()
     feeds = [
         FeedStatus(
             cityId="zhytomyr",
-            source="dozor",
+            source=feed["freshness"]["source"],
             online=not feed["freshness"]["stale"],
             lastUpdate=datetime.now(timezone.utc).isoformat(),
             vehicleCount=len(feed["vehicles"]),
         )
     ]
-    return {"status": "ok", "feeds": feeds}
+    return {"status": "ok", "service": "transit-service", "feeds": feeds}
