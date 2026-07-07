@@ -18,7 +18,7 @@ function cityCenter(name: string, bbox: number[]): Place {
 }
 
 export default function RoutePage() {
-  const { cities, city, cityId, recents, prefs, setPrefs, addRecent, t } = useApp()
+  const { cities, city, cityId, recents, prefs, setPrefs, addRecent, clearRecents, t } = useApp()
   const [stops, setStops] = useState<Stop[]>([])
   const [from, setFrom] = useState<Place | null>(null)
   const [to, setTo] = useState<Place | null>(null)
@@ -151,7 +151,20 @@ export default function RoutePage() {
       </div>
 
       <div className="mx-auto max-w-md space-y-3 p-4">
-        <div className="text-sm font-semibold">{t('history')}</div>
+        <div className="flex items-center justify-between">
+          <div className="text-sm font-semibold">{t('history')}</div>
+          {recents.length > 0 && (
+            <button
+              onClick={clearRecents}
+              className="text-xs font-medium text-muted-foreground hover:text-destructive"
+            >
+              {t('clearHistory')}
+            </button>
+          )}
+        </div>
+        {recents.length === 0 && (
+          <div className="text-sm text-muted-foreground">{t('noHistory')}</div>
+        )}
         {recents.map((place) => (
           <Card key={`${place.name}-${place.lat}`} className="p-3">
             <button className="block w-full text-left" onClick={() => setTo(place)}>

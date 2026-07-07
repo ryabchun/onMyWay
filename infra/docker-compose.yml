@@ -1,10 +1,42 @@
 services:
-  api:
+  auth-service:
     build:
       context: ..
-      dockerfile: apps/api/Dockerfile
+      dockerfile: apps/services/auth-service/Dockerfile
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+    volumes:
+      - auth-data:/data
+
+  transit-service:
+    build:
+      context: ..
+      dockerfile: apps/services/transit-service/Dockerfile
+
+  tickets-service:
+    build:
+      context: ..
+      dockerfile: apps/services/tickets-service/Dockerfile
+    environment:
+      PASS_SIGNING_SECRET: ${PASS_SIGNING_SECRET:-dev-pass-secret-change-me}
+    volumes:
+      - tickets-data:/data
+
+  gateway:
+    build:
+      context: ..
+      dockerfile: apps/services/gateway/Dockerfile
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:8000
+      TRANSIT_SERVICE_URL: http://transit-service:8000
+      TICKETS_SERVICE_URL: http://tickets-service:8000
     ports:
       - '8000:8000'
+    depends_on:
+      - auth-service
+      - transit-service
+      - tickets-service
+
   web:
     build:
       context: ..
@@ -12,4 +44,8 @@ services:
     ports:
       - '8080:80'
     depends_on:
-      - api
+      - gateway
+
+volumes:
+  auth-data:
+  tickets-data:

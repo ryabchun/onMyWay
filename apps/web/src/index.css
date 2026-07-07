@@ -31,6 +31,34 @@
     --ticket: 258 50% 18%;
     --ticket-foreground: 0 0% 100%;
   }
+  .dark {
+    --background: 252 30% 8%;
+    --foreground: 300 20% 96%;
+    --card: 252 26% 12%;
+    --card-foreground: 300 20% 96%;
+    --muted: 252 20% 18%;
+    --muted-foreground: 268 14% 65%;
+    --border: 252 18% 22%;
+    --input: 252 18% 22%;
+    --primary: 20 100% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 258 24% 20%;
+    --secondary-foreground: 300 20% 96%;
+    --accent: 328 40% 20%;
+    --accent-foreground: 328 85% 85%;
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --ring: 20 100% 58%;
+    --radius: 0.65rem;
+    --brand: 252 52% 10%;
+    --brand-foreground: 0 0% 100%;
+    --brand-action: 20 100% 58%;
+    --brand-action-foreground: 0 0% 100%;
+    --brand-hot: 328 75% 53%;
+    --brand-cyan: 187 85% 55%;
+    --ticket: 258 45% 22%;
+    --ticket-foreground: 0 0% 100%;
+  }
   * {
     @apply border-border;
   }

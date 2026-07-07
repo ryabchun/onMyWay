@@ -5,16 +5,6 @@ from typing import Annotated, Optional
 from pydantic import BaseModel, Field
 
 
-class Credentials(BaseModel):
-    email: str
-    password: str
-
-
-class AuthToken(BaseModel):
-    accessToken: str
-    tokenType: str = "bearer"
-
-
 class TransportMode(BaseModel):
     id: str
     label: str
@@ -63,21 +53,6 @@ class ClientConfig(BaseModel):
     defaultLanguage: str = "UA"
     supportedLanguages: list[str] = Field(default_factory=lambda: ["UA", "EN"])
     map: MapConfig
-
-
-class UserPreferences(BaseModel):
-    language: str = "UA"
-    cityId: str = "zhytomyr"
-    recentPlaces: list["Place"] = Field(default_factory=list)
-    favoriteStopIds: list[str] = Field(default_factory=list)
-    favoriteRouteIds: list[str] = Field(default_factory=list)
-    planner: dict = Field(default_factory=dict)
-    appearance: dict = Field(default_factory=lambda: {"darkMode": False})
-
-
-class UserProfile(BaseModel):
-    email: str = "demo@onmyway.ua"
-    displayName: str = "Demo user"
 
 
 class Place(BaseModel):
@@ -141,15 +116,6 @@ class Departure(BaseModel):
     realtime: bool
 
 
-class JourneyRequest(BaseModel):
-    cityId: str
-    from_: Annotated[LatLng, Field(alias="from")]
-    to: LatLng
-    departAt: Optional[str] = None
-
-    model_config = {"populate_by_name": True}
-
-
 class Leg(BaseModel):
     mode: str
     routeShortName: Optional[str] = None
@@ -170,51 +136,6 @@ class Itinerary(BaseModel):
     departAt: str
     arriveAt: str
     legs: list[Leg]
-
-
-class Pass(BaseModel):
-    qrPayload: str
-    validFrom: str
-    validTo: str
-
-
-class Ticket(BaseModel):
-    id: str
-    cityId: str
-    tariff: str
-    price: int  # minor units (kopiykas), e.g. 1400 = 14.00 UAH
-    currency: str = "UAH"
-    status: str
-    purchasedAt: str
-    pass_: Annotated[Optional[Pass], Field(alias="pass")] = None
-
-    model_config = {"populate_by_name": True}
-
-
-class TicketWithPayment(Ticket):
-    paymentUrl: str
-
-
-class TicketProduct(BaseModel):
-    id: str
-    cityId: str
-    name: str
-    nameEn: str
-    description: str
-    descriptionEn: str
-    price: int  # minor units (kopiykas), e.g. 1400 = 14.00 UAH
-    currency: str = "UAH"
-    kind: str
-    quantity: int
-    validityMinutes: int | None = None
-    activationMode: str = "on_purchase"
-    concession: bool = False
-
-
-class ValidationResult(BaseModel):
-    valid: bool
-    reason: str
-    ticketId: Optional[str] = None
 
 
 class UzTrain(BaseModel):

@@ -34,6 +34,8 @@ export default function TripPage() {
     [selected],
   )
 
+  const center = useMemo<[number, number]>(() => cityCenter(city.bbox), [city.bbox])
+
   useEffect(() => {
     if (rideRoutes.length === 0) return
     let active = true
@@ -60,7 +62,7 @@ export default function TripPage() {
   return (
     <div className="flex h-full flex-col">
       <div className="h-1/2">
-        <MapView vehicles={vehicles} route={polyline} center={cityCenter(city.bbox)} />
+        <MapView vehicles={vehicles} route={polyline} center={center} />
       </div>
       <div className="flex-1 overflow-auto p-4">
         <div className="mb-1 text-xs font-medium uppercase text-muted-foreground">
